@@ -1,0 +1,100 @@
+/* Example-only theme. Keep the library's layout and change the palette. */
+:root {
+    --paper: #f3f2ea;
+    --ink: #354d46;
+    --muted: #556660;
+    --accent: #34685c;
+    --line: #cdd5ca;
+    --wash: #e2e9df;
+}
+.tabs a[aria-current] { background: #dce7dc; color: var(--ink); border-color: #93aa99 }
+.hero, .prose figure img { width: 100%; border-radius: .75rem }
+.hero { aspect-ratio: 2.45; object-fit: cover }
+.story .tabs { gap: .45rem }
+.prose + .tabs a { padding: .24rem .68rem; background: var(--wash); border-color: transparent; font-weight: 500 }
+.prose + .tabs a:hover { border-color: var(--accent) }
+.prose h3 { margin: 1.65em 0 .85em; line-height: 1.25 }
+.prose table { margin: 1.4rem 0 2.2rem; border-collapse: collapse; font: 1rem/1.5 system-ui, sans-serif }
+.prose :is(td, th) { padding: .72rem 1rem; text-align: left; border-bottom: 1px solid var(--line) }
+.prose th { background: var(--wash) }
+.prose :is(td, th):first-child { width: 100% }
+.prose :is(td, th) { white-space: nowrap; font-variant-numeric: tabular-nums }
+.prose :is(ul, ol) { padding-inline-start: 1.6em }
+.prose li::marker { color: var(--accent); font-weight: 600 }
+.gallery-label, .sketchbook b {
+    color: var(--accent);
+    font: 600 .84rem/1.6 system-ui, sans-serif;
+    letter-spacing: .03em;
+}
+.gallery-label { display: flex; justify-content: space-between; flex-wrap: wrap }
+.gallery-label span { font-weight: 400 }
+.sketchbook b { margin-right: .55rem }
+.sketchbook { margin: 1.5rem 0 }
+.filmstrip { scrollbar-color: #93aa99 var(--wash); scrollbar-width: thin }
+.comment { display: grid; gap: .35rem; padding: 1.25rem 0 }
+.comment b { color: var(--accent) }
+@media (max-width: 480px) {
+    .prose table { font-size: .86rem }
+    .prose :is(td, th) { padding: .6rem .4rem }
+    .hero { aspect-ratio: 2 }
+    .blog-stats { grid-template-columns: repeat(3, 1fr); gap: .55rem; padding: 1.1rem .7rem }
+    .blog-stats__value { font-size: clamp(1.25rem, 5vw, 1.55rem) }
+    .blog-stats__label { font-size: .79rem }
+}
+
+.sketchbook figure { flex-basis: 100%; scroll-snap-stop: always }
+.prose figure img { aspect-ratio: auto 16 / 9 }
+.sketchbook img { cursor: grab; user-select: none }
+.sketchbook .filmstrip:is(.dragging, .settling) { scroll-snap-type: none; user-select: none }
+.sketchbook .dragging, .sketchbook .dragging img { cursor: grabbing }
+.gallery-label { align-items: center }
+.gallery-label button {
+    background: transparent;
+    border: 1px solid #93aa99;
+    border-radius: 50%;
+    color: var(--accent);
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+.gallery-label button:disabled { opacity: .4; cursor: default }
+
+.story .contents {
+    border: 0;
+    border-radius: .75rem;
+    background: var(--wash);
+    padding: 1.15rem 1.4rem;
+    counter-reset: section;
+}
+.contents::before {
+    content: attr(aria-label);
+    display: block;
+    font: 650 .78rem/1.6 system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin-bottom: .65rem;
+}
+.contents a { display: flex; gap: .8rem; text-decoration: none }
+.contents a:hover { text-decoration: underline }
+.contents a::before {
+    counter-increment: section;
+    content: counter(section, decimal-leading-zero);
+    color: var(--muted);
+    font: .85rem/1.9 system-ui, sans-serif;
+}
+.story .prose blockquote {
+    border: 0;
+    padding: .2rem 0 .2rem 2.5rem;
+    position: relative;
+    font: italic 1.35rem/1.55 var(--serif);
+}
+.prose blockquote::before {
+    content: "“";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    font: 4.5rem/1 var(--serif);
+}

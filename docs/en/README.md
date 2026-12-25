@@ -18,7 +18,7 @@ permissions for integrations, media storage and the product catalogue.
 | Existing database | `[django]` | [Rehearsing a verified copy](import.md) |
 
 Install a pinned version from GitHub with `uv add` or `pip install` using
-`"django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.2"`.
+`"django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.3"`.
 The native and integration apps are alternative installation modes. Start with
 the integration app for an existing site to preserve its migration history.
 
@@ -38,6 +38,14 @@ Open [the journal](http://127.0.0.1:8000/blog/) or create a local administrator
 with `uv run --no-sync python example/manage.py createsuperuser`. The demo uses
 SQLite and a disabled author account. The optional [SCEditor integration](editor.md) is enabled. No external
 services are required. The example settings are for local development only.
+
+### Explore the example
+
+The [river walk](http://127.0.0.1:8000/blog/article/first-light/) pairs statistics with a route table. The [sketchbook](http://127.0.0.1:8000/blog/article/river-sketchbook/) shows a gallery, an inline image and eight tags. The [birdwatching story](http://127.0.0.1:8000/blog/article/reed-bed/) uses a numbered list and a quotation, while the [notebook guide](http://127.0.0.1:8000/blog/article/pencil-and-paper/) includes a packing list and a collection card. The [viaduct story](http://127.0.0.1:8000/blog/article/under-the-arches/) features an FAQ and comments.
+
+The [seed script](../../example/seed.py) uses local SVG artwork from the repository.
+
+The example [extends the base template](../../example/templates/django_blog/base.html) to load a [custom theme](../../example/static/field_notes/journal.css) and [overrides the gallery](../../example/templates/django_blog/gallery.html). To compare it with the default gallery, temporarily rename the gallery template in the example and restart the server. No package edits are required.
 
 ## Test
 

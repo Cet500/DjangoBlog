@@ -1,0 +1,14 @@
+<section class="sketchbook" aria-label="Field sketches {{ index }}">
+  <div class="gallery-label">Field sketches <span hidden>
+    <button type="button" aria-label="Previous sketch">←</button>
+    <button type="button" aria-label="Next sketch">→</button>
+  </span></div>
+  <div class="filmstrip" role="region" aria-label="Sketches" tabindex="0">
+    {% for image in slides %}
+      <figure>
+        <img loading="lazy" src="{{ image.image.url }}" alt="{{ image.alt_text }}">
+        <figcaption><b>{{ forloop.counter }} / {{ slides|length }}</b> {{ image.caption }}</figcaption>
+      </figure>
+    {% endfor %}
+  </div>
+</section>

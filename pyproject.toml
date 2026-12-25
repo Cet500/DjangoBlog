@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-blog"
-version = "0.9.2"
+version = "0.9.3"
 description = "Reusable Django blog with a portable rich-text and article-card pipeline"
 readme = "README.md"
 license = "MIT"

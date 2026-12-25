@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <title>A wren among the reeds</title>
+  <defs><g id="reed" stroke="#365d52" stroke-width="6"><path d="M0 0Q-5-190-42-320" fill="none"/><path d="M-42-320l-12-60" stroke="#90593a" stroke-width="20" stroke-linecap="round"/><path d="M0 0Q-7-146 52-209Q10-126 0 0M0 0Q-1-112-100-203Q-51-164 0 0" fill="#365d52"/></g></defs>
+  <rect width="960" height="540" fill="#f3d9ac"/>
+  <circle cx="360" cy="186" r="116" fill="#fff0cb"/>
+  <path fill="#9bad86" d="M0 230Q140 181 385 270T960 189V540H0"/>
+  <path fill="#7fa69a" d="M0 338Q318 285 960 319V540H0"/>
+  <path stroke="#d7ddba" stroke-width="5" d="M132 367h264m-47 46h215m-265 45h164m89 40h271"/>
+  <use href="#reed" x="175" y="587"/><use href="#reed" x="82" y="503"/><use href="#reed" x="784" y="568"/><use href="#reed" x="902" y="475"/>
+  <path d="M644 540Q649 261 473 254" stroke="#594d36" stroke-width="8" fill="none"/>
+  <path d="M492 256l21-36m18 44 11-43" stroke="#614230" stroke-width="5"/>
+  <path fill="#8c5038" d="M460 182Q477 93 558 148L670 77 592 206Q555 242 499 229Z"/>
+  <path fill="#cc8144" d="M458 172Q515 152 532 206L576 216Q484 267 458 172"/>
+  <path fill="#653f32" d="M511 160Q563 146 617 166Q558 237 511 160"/>
+  <path fill="#302e2b" d="M465 153l-54 18 50 2"/>
+  <path stroke="#f8dca8" stroke-width="8" d="M474 146q24-18 51-6"/>
+  <circle cx="486" cy="157" r="7" fill="#182d29"/><circle cx="488" cy="155" r="2" fill="white"/>
+</svg>

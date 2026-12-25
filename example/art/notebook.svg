@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <title>A river map in a pocket notebook</title>
+  <rect width="960" height="540" fill="#83a698"/>
+  <g transform="rotate(-10 480 270)">
+    <rect x="195" y="101" width="589" height="377" rx="20" fill="#537d71"/>
+    <rect x="180" y="80" width="589" height="377" rx="20" fill="#345950"/>
+    <path fill="#fff2cd" d="M199 95Q355 79 476 113Q602 82 750 94V431Q589 417 476 446Q355 418 199 431Z"/>
+    <path stroke="#cebda0" stroke-width="5" d="M476 113V446"/>
+    <path d="M345 97Q463 136 314 196T361 306T320 430" stroke="#77a6a2" stroke-width="26" fill="none"/>
+    <path d="M285 107Q436 138 280 187T330 339T262 415" stroke="#b76343" stroke-width="5" fill="none" stroke-dasharray="9 7"/>
+    <path stroke="#53685d" stroke-width="6" d="M525 157h112m-112 33h179m-179 25h155m-155 25h179m-179 25h95m-95 54h160m-160 26h127m-127 26h175"/>
+    <path fill="#c46742" d="M500 105v95l18-15 17 15V100Z"/>
+  </g>
+  <g transform="rotate(32 726 350)"><path fill="#e99c40" d="M701 138h34v313h-34Z"/><path fill="#ffc76d" d="M707 138h10v313h-10Z"/><path fill="#efd59d" d="M701 451h34l-17 60Z"/><path fill="#384942" d="M712 489h12l-6 22Z"/></g>
+</svg>

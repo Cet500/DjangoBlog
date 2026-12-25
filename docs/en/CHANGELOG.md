@@ -1,5 +1,12 @@
 # Changes
 
+## 0.9.3
+
+- Added Russian documentation as the default and retained the English guides.
+- Spread illustrations, tables, lists, tags, comments and BB-code examples across five demo articles.
+- Demonstrated local theme and gallery overrides with mouse dragging, keyboard controls and touch gestures.
+- Distinguished navigation from quotations and improved spacing above tables.
+
 ## 0.9.2
 
 - Keep admin menus visible on narrow screens and inside short editor fields.

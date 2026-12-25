@@ -3,7 +3,7 @@
 Установите пакет по тегу и сохраните файл фиксации зависимостей в Git. Если у вас установлены uv и Git, выполните команду ниже.
 
 ```sh
-uv add "django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.2"
+uv add "django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.3"
 ```
 
 Подключите в проекте аутентификацию, сессии, staticfiles, админку и контекстные процессоры запроса и авторизации. Оставьте `USE_TZ = True`. Блог использует модель `AUTH_USER_MODEL`. Настройте базу данных, хранилище медиафайлов и раздачу статики.

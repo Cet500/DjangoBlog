@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <title>Sunrise over three bends in the river</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#98bfbd"/><stop offset=".54" stop-color="#ffdda5"/></linearGradient>
+    <path id="pine" d="M0 0l-17 55 8-3-17 45 12-4-20 47H34L14 93l12 4-17-45 8 3Z"/>
+  </defs>
+  <rect width="960" height="540" fill="url(#sky)"/>
+  <circle cx="602" cy="176" r="77" fill="#fff1bc"/>
+  <path fill="#9caf99" d="M0 115Q116 101 310 214T659 192T960 160V330H0"/>
+  <path fill="#70968a" d="M0 218Q190 108 431 239T960 185V335H0"/>
+  <path fill="#41766e" d="M0 182Q306 286 537 292Q800 257 960 204V540H0"/>
+  <path fill="#aacdc0" d="M426 288Q940 301 610 353T740 456L960 540H0Q-12 411 447 358T426 288"/>
+  <path stroke="#ffe6aa" stroke-linecap="round" stroke-width="7" d="M503 299h118m-88 15h131m-98 17h42m-158 27h93m-163 20h113m-176 22h45"/>
+  <path fill="#255450" d="M0 301L346 336Q32 381 0 536M960 277Q449 391 960 458"/>
+  <g fill="#255450"><use href="#pine" x="30" y="170"/><use href="#pine" x="86" y="190"/><use href="#pine" x="139" y="186"/><use href="#pine" x="895" y="160"/><use href="#pine" x="943" y="147"/></g>
+  <g fill="none" stroke="#34565a" stroke-width="5" stroke-linecap="round"><path d="M318 119q18-3 27 12 6-16 25-18m10-43q13 0 20 9 10-13 22-12m-5 80q12-2 18 7 8-12 21-12"/></g>
+</svg>

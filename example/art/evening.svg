@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <title>Swallows over a quiet stretch of water</title>
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#918ca3"/><stop offset=".54" stop-color="#f8b18b"/><stop offset="1" stop-color="#ffe4ab"/>
+    </linearGradient>
+    <path id="wing" d="M0 0Q35 1 57 19Q82 -4 117 2Q79 11 66 29L77 46L57 34L38 44L47 28Q40 15 0 0"/>
+  </defs>
+  <rect width="960" height="540" fill="url(#dusk)"/>
+  <circle cx="330" cy="237" r="95" fill="#ffe5ae"/>
+  <path fill="#927e87" d="M0 220Q110 218 247 278T592 253T960 200V338H0Z"/>
+  <path fill="#586b75" d="M0 248Q161 272 225 298Q572 320 960 230V340H0Z"/>
+  <path fill="#759098" d="M0 311H960V540H0Z"/>
+  <path fill="#f3bc91" d="M206 311H464L374 326L435 333L317 347L432 355L260 369L383 375L274 390L351 400L212 413L342 383L197 369L295 355L217 345L302 322Z"/>
+  <g fill="#364b58">
+    <use href="#wing" transform="translate(485 123) rotate(10)"/>
+    <use href="#wing" transform="translate(630 185) scale(.7) rotate(-17)"/>
+    <use href="#wing" transform="translate(445 221) scale(.54)"/>
+    <path d="M960 322Q843 357 572 388L814 396L666 425L960 455ZM0 346L197 401L44 395L223 459L0 518Z"/>
+  </g>
+  <path fill="#273f47" d="M960 540H0V498Q150 446 437 493T760 446L656 404L788 432L734 327L817 425L816 279L848 402L905 312L872 423L960 368Z"/>
+</svg>

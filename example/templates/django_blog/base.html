@@ -1,0 +1,6 @@
+{% extends "django_blog/base.html" %}{% load static %}
+{% block head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'field_notes/journal.css' %}">
+  <script defer src="{% static 'field_notes/sketchbook.js' %}"></script>
+{% endblock %}
