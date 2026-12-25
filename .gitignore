@@ -1,0 +1,22 @@
+# Only publicly distributable paths belong in this repository.
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/LICENSE
+!/README.md
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/pyproject.toml
+!/uv.lock
+!/src/
+!/tests/
+!/docs/
+!/example/
+**/__pycache__/
+*.py[cod]
+*.sqlite3*
+.env*
+*.log
+**/media/
+**/staticfiles/
