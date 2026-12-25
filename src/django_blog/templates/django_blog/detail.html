@@ -1,0 +1,42 @@
+{% extends "django_blog/base.html" %}{% load static i18n %}
+{% block title %}{{ article.seo_title|default:article.title }} · {{ journal.title }}{% endblock %}
+{% block metadata %}
+  <link rel="canonical" href="{{ canonical }}">
+  <meta name="description" content="{{ article.seo_description|default:article.short_text }}">
+  {% if article.seo_keywords %}<meta name="keywords" content="{{ article.seo_keywords }}">{% endif %}
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ article.seo_title|default:article.title }}">
+  <meta property="og:description" content="{{ article.seo_description|default:article.short_text }}">
+  <meta property="og:url" content="{{ canonical }}">
+  {% if article.seo_og_image %}<meta property="og:image" content="{{ article.seo_og_image.url }}">{% endif %}
+{% endblock %}
+{% block content %}
+<article class="story">
+  <div class="tabs">{% for category in categories %}<a href="{{ category.get_absolute_url }}">{{ category }}</a>{% endfor %}</div>
+  <h1>{{ article.title }}</h1>
+  <div class="byline">
+    <span>{% firstof article.author.get_full_name article.author.get_username %}</span>
+    <time datetime="{{ article.display_at|date:'c' }}">{{ article.display_at|date:'j F Y' }}</time>
+    <span>{{ article.reading_time }} {% translate "min" %}</span>
+    {% if article.view_count != None %}<span>{{ article.view_count }} {% translate "views" %}</span>{% endif %}
+  </div>
+  {% if article.short_text %}<p class="lead">{{ article.short_text }}</p>{% endif %}
+  {% if article.hero_image %}<img class="hero" src="{{ article.hero_image.url }}" alt="">{% elif article.cover %}<img class="hero" src="{{ article.cover.url }}" alt="">{% endif %}
+  {% if article.toc_json %}
+    <nav class="contents" aria-label="{% translate 'Contents' %}">
+      {% for item in article.toc_json %}<a href="#{{ item.anchor }}" class="level-{{ item.level }}">{{ item.text }}</a>{% endfor %}
+    </nav>
+  {% endif %}
+  <div class="prose">{{ body }}</div>
+  <div class="tabs">{% for tag in tags %}<a href="{{ tag.get_absolute_url }}">#{{ tag }}</a>{% endfor %}</div>
+  {% if comments %}<h2>{% translate "Comments" %}</h2>
+    {% for comment in comments %}<div class="comment"><b>{% firstof comment.name comment.user.get_full_name %}</b> {{ comment.content|linebreaksbr }}</div>{% endfor %}
+  {% endif %}
+  {% if related %}<h2>{% translate "Read also" %}</h2>{% for article in related %}{% include "django_blog/card.html" %}{% endfor %}{% endif %}
+  {% if older or newer %}<nav class="pager" aria-label="{% translate 'Articles' %}">
+    {% if older %}<a href="{{ older.get_absolute_url }}">← {{ older.title }}</a>{% endif %}
+    {% if newer %}<a href="{{ newer.get_absolute_url }}">{{ newer.title }} →</a>{% endif %}
+  </nav>{% endif %}
+</article>
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'django_blog/article-faq.js' %}"></script>{% endblock %}

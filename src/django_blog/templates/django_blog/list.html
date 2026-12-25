@@ -1,0 +1,32 @@
+{% extends "django_blog/base.html" %}{% load i18n %}
+{% block title %}{% if category or tag %}{{ category|default:tag }} · {% endif %}{{ journal.title }}{% endblock %}
+{% block content %}
+  <div class="intro">
+    <h1>{% if category or tag %}{{ category|default:tag }}{% else %}{% translate "Latest articles" %}{% endif %}</h1>
+    <p>{% if category.description %}{{ category.description }}{% else %}{{ journal.description }}{% endif %}</p>
+  </div>
+  <div class="toolbar">
+    <nav class="tabs" aria-label="{% translate 'Categories' %}">
+      <a href="{% url 'django_blog:list' %}"{% if not category and not tag %} aria-current="page"{% endif %}>{% translate "All" %}</a>
+      {% for cat in categories %}<a href="{{ cat.get_absolute_url }}"{% if cat == category %} aria-current="page"{% endif %}>{{ cat.title }}</a>{% endfor %}
+    </nav>
+    <form method="get" class="sort">
+      <select aria-label="{% translate 'Sort' %}" name="sort">
+        <option value="{{ newest }}"{% if sort == newest %} selected{% endif %}>{% translate "Newest" %}</option>
+        <option value="{{ oldest }}"{% if sort == oldest %} selected{% endif %}>{% translate "Oldest" %}</option>
+        {% if show_popular %}<option value="popular"{% if sort == 'popular' %} selected{% endif %}>{% translate "Popular" %}</option>{% endif %}
+      </select>
+      <button type="submit" aria-label="{% translate 'Apply sorting' %}">→</button>
+    </form>
+  </div>
+  <div class="entries">
+    {% for article in page_obj %}{% include 'django_blog/card.html' %}{% empty %}<p>{% translate "No articles yet." %}</p>{% endfor %}
+  </div>
+  {% if page_obj.has_other_pages %}
+    <nav class="pager" aria-label="{% translate 'Pages' %}">
+      {% if page_obj.has_previous %}<a rel="prev" href="?page={{ page_obj.previous_page_number }}&amp;sort={{ sort }}">← {% translate "Previous" %}</a>{% endif %}
+      <span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a rel="next" href="?page={{ page_obj.next_page_number }}&amp;sort={{ sort }}">{% translate "Next" %} →</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

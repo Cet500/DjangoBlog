@@ -1,18 +1,42 @@
 # DjangoBlog
 
-DjangoBlog is a reusable Django application with a portable content pipeline.
-The core Python modules also work in tools that do not initialise Django.
+[![Tests](https://github.com/Cet500/DjangoBlog/actions/workflows/tests.yml/badge.svg)](https://github.com/Cet500/DjangoBlog/actions/workflows/tests.yml)
 
-See the [integration guide](docs/integration.md) for existing projects and the marker reference.
+A reusable article engine for Django. It handles rich text, publication schedules,
+categories, free tags, article and product cards, galleries, FAQ, statistics,
+reading time, chronological navigation and RSS. The host chooses templates,
+permissions for integrations, media storage and the product catalogue.
 
-## Development
+| Starting point | Install | Entry point |
+| --- | --- | --- |
+| New site | `[django]` | [Native app, admin and templates](docs/application.md) |
+| Existing Django app | `[django]`, optional `[tags]` | [Adapters for existing models](docs/integration.md) |
+| Authoring tool | base package | [Content pipeline and marker reference](docs/integration.md#content-outside-django) |
+| Existing database | `[django]` | [Rehearsing a verified copy](docs/import.md) |
+
+## Try a local journal
 
 Use Python 3.12 or later. Run these commands from a checkout.
 
 ```sh
 uv venv
 uv pip install -e ".[django,tags]"
-uv run --no-sync python -m unittest discover -s tests
+uv run --no-sync python example/manage.py migrate
+uv run --no-sync python example/seed.py
+uv run --no-sync python example/manage.py runserver
 ```
 
-See [LICENSE](LICENSE) for the MIT licence.
+Open [the journal](http://127.0.0.1:8000/blog/) or create a local administrator
+with `uv run --no-sync python example/manage.py createsuperuser`. The demo uses
+SQLite and a disabled author account. It includes no editor distribution or
+external services. The example settings are for local development only.
+
+## Test
+
+```sh
+uv run --no-sync python -m unittest discover -s tests
+uv run --no-sync python example/manage.py test example.tests
+uv run --no-sync python example/manage.py makemigrations --check --dry-run
+```
+
+See the [changelog](CHANGELOG.md) and [MIT licence](LICENSE).

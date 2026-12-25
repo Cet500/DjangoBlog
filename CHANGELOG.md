@@ -1,5 +1,10 @@
 # Changes
 
+## 0.5.0
+
+- Ship native lists, detail pages, public RSS, admin, a runnable journal and a verified import command.
+- Include ordered category selection, visible card targets and an optional editor integration.
+
 ## 0.4.0
 
 - Introduce the native schema, migration, scheduled publication and example Django project.

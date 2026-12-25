@@ -1,0 +1,14 @@
+{% load i18n %}<a href="{{ article.get_absolute_url }}" class="article-card{% if article.cover %} illustrated{% endif %}">
+  {% if article.cover %}<img loading="lazy" src="{{ article.cover.url }}" alt="">{% endif %}
+  <div class="card-copy">
+    <div class="byline">
+      {% if article.card_category %}<span class="section">{{ article.card_category }}</span>{% endif %}
+      <time datetime="{{ article.display_at|date:'c' }}">{{ article.display_at|date:"j M Y" }}</time>
+      <span>{{ article.reading_time }} {% translate "min" %}</span>
+      {% if article.view_count != None %}<span>{{ article.view_count }} {% translate "views" %}</span>{% endif %}
+    </div>
+    <strong>{{ article.title }}</strong>
+    {% if article.short_text %}<p>{{ article.short_text|truncatechars:200 }}</p>{% endif %}
+  </div>
+  <span aria-hidden="true" class="arrow">↗</span>
+</a>

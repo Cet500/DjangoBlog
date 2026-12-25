@@ -1,0 +1,141 @@
+/* Default journal. Hosts can replace base.html or this static file. */
+:root {
+    --paper: #f9f8f3;
+    --ink: #1c302c;
+    --muted: #54635e;
+    --line: #d3d9d2;
+    --accent: #136552;
+    --wash: #e6eee6;
+    --serif: Georgia, "Times New Roman", serif;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.6 system-ui, sans-serif;
+}
+body { margin: 0 }
+.journal, .journal * { box-sizing: border-box }
+.journal { width: min(94%, 1024px); margin: auto; overflow-wrap: anywhere }
+.journal a { color: var(--accent); text-underline-offset: .2em }
+.journal a:is(:hover, :focus-visible) { color: #854326 }
+.journal :focus-visible { outline: 3px solid #c0894a; outline-offset: 3px }
+.masthead, .journal footer, .toolbar, .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--line);
+}
+.journal footer, .pager { margin-top: 3rem; border-top: 1px solid var(--line); border-bottom: 0 }
+.journal footer { font-size: .9rem; margin-bottom: 1rem }
+.masthead a, .journal footer a, .pager a, a.article-card, .tabs a { text-decoration: none }
+.masthead .brand {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    font: bold 1.55rem var(--serif);
+    letter-spacing: -.03em;
+    color: var(--ink);
+}
+.brand svg { width: 1.95rem; stroke: var(--accent); stroke-width: 2; fill: none }
+.rss { font-weight: 650; font-size: .85rem; letter-spacing: .05em }
+.intro { margin: clamp(2.6rem, 6vw, 4.5rem) 0 1.7rem }
+.journal h1, .journal h2, .journal h3 {
+    font: 500 clamp(2.4rem, 5vw, 4.35rem)/1.07 var(--serif);
+    letter-spacing: -.04em;
+    text-wrap: balance;
+    margin: .32em 0;
+    scroll-margin-top: 2rem;
+}
+.journal h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin: 1.3em 0 .45em }
+.journal h3 { font-size: 1.5rem; margin-top: 1.2em }
+.intro p, .lead { max-width: 62ch; font-size: clamp(1.05rem,2vw,1.22rem); color: var(--muted); margin: .8rem 0 }
+.toolbar { padding: .8rem 0 1.25rem }
+.tabs, .sort, .byline { display: flex; gap: .55rem; flex-wrap: wrap; align-items: center }
+.tabs a, .sort select, .sort button {
+    border: 1px solid #bfc9bf;
+    border-radius: 2rem;
+    padding: .45rem .95rem;
+    font: 550 .89rem/1.5 system-ui, sans-serif;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+}
+.tabs a[aria-current], .tabs a[aria-current]:hover, .sort button:hover {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+}
+.sort select { border: 0; padding: .45rem }
+.sort button { padding: .3rem .6rem; font-size: 1.05rem }
+a.article-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(.85rem, 2.5vw, 2rem);
+    padding: 1.9rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+}
+a.article-card.illustrated { grid-template-columns: 26% minmax(0, 1fr) auto }
+.article-card img { width: 100%; aspect-ratio: 1.48; object-fit: cover; border-radius: .5rem }
+.byline { font: .83rem/1.45 system-ui,sans-serif; color: var(--muted); gap: .35rem 1rem }
+.section { color: var(--accent); font-weight: 700 }
+.card-copy strong { display: block; font: 500 clamp(1.6rem, 3vw, 2.2rem)/1.14 var(--serif); margin: .3em 0; letter-spacing: -.03em }
+.card-copy p { margin: .4rem 0 0; max-width: 75ch; font: 1rem/1.55 system-ui, sans-serif; color: var(--muted) }
+.arrow { font-size: 1.5rem }
+.story { max-width: 720px; margin: clamp(1.8rem, 5vw, 3.8rem) auto }
+.story h1 { font-size: clamp(2.2rem, 5vw, 3.7rem) }
+.story .byline { margin: 1rem 0 }
+.story img { max-width: 100%; display: block }
+.hero { margin: 1.65rem auto }
+.prose { font: 1.24rem/1.68 var(--serif); margin: 1.8rem 0 }
+.prose figure { margin: 1.5rem 0 }
+.prose figcaption { margin-top: .5rem; color: var(--muted); font: .92rem/1.6 system-ui, sans-serif }
+.prose blockquote { margin: 2rem 0; padding-left: 1.2em; border-left: 3px solid var(--accent) }
+.prose :is(pre, table) { display: block; overflow: auto; max-width: 100% }
+.prose a.article-card { background: var(--wash); border: 0; padding: 0 1.1rem 0 0; margin: 1.5rem 0; border-radius: .75rem; overflow: hidden }
+.prose .card-copy { padding: 1rem 0 }
+.prose .card-copy:first-child { padding-left: 1.1rem }
+.prose .article-card img { height: 100%; border-radius: 0 }
+.prose .card-copy strong { font-size: 1.5rem }
+.filmstrip { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory }
+.filmstrip figure { flex: 0 0 90%; scroll-snap-align: start; margin: .5rem 0 }
+.filmstrip img { width: 100%; max-height: 65vh; object-fit: contain }
+.contents { margin: 2rem 0; border-left: 2px solid var(--accent); padding-left: 1.1rem }
+.contents a { display: block; width: fit-content; margin: .4rem 0 }
+.contents .level-3 { margin-left: .9rem }
+.contents .level-4 { margin-left: 1.8rem }
+.comment, .blog-faq__item { border-top: 1px solid var(--line); padding: 1rem 0 }
+.blog-faq__question { cursor: pointer; font-weight: 600 }
+.blog-faq__answer { overflow: hidden; transition: max-height .26s ease }
+.blog-faq__answer-inner { padding: .6rem 0 }
+.blog-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(145px,100%),1fr));
+    gap: 1.5rem 1rem;
+    background: var(--wash);
+    padding: 1.6rem;
+    border-radius: .8rem;
+    margin: 1.9rem 0;
+}
+.blog-stats p { margin: 0 }
+.blog-stats__value { font: 2rem/1.15 var(--serif); color: var(--accent) }
+.blog-stats__label { font: .95rem/1.55 system-ui, sans-serif }
+.pager a { max-width: 46% }
+.pager a:last-child { margin-left: auto; text-align: right }
+@media (max-width: 600px) {
+    .journal { width: 90% }
+    .masthead { padding: 1rem 0 }
+    .toolbar { gap: .5rem }
+    .sort { margin-left: auto }
+    a.article-card, a.article-card.illustrated { grid-template-columns: 1fr; gap: .7rem; padding: 1.4rem 0 }
+    .arrow { display: none }
+    .article-card img, .prose .article-card img { height: clamp(120px, 42vw, 195px); aspect-ratio: auto }
+    .prose a.article-card { padding: 0; gap: 0 }
+    .prose .card-copy { padding: 1rem }
+    .prose { font-size: 1.16rem }
+}
+@media (prefers-reduced-motion: reduce) {
+    .blog-faq__answer { transition: none }
+}

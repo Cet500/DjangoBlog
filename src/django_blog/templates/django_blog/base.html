@@ -1,0 +1,26 @@
+{% load static i18n %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ journal.title }}{% endblock %}</title>
+  {% block metadata %}<meta name="description" content="{{ journal.description }}">{% endblock %}
+  <link rel="alternate" type="application/rss+xml" href="{% url 'django_blog:feed' %}">
+  <link rel="stylesheet" href="{% static 'django_blog/journal.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body id="top">
+  <div class="journal">
+    <header class="masthead">
+      <a class="brand" href="{% url 'django_blog:list' %}">
+        <svg aria-hidden="true" viewBox="0 0 40 40"><path d="M3 7q8-2 17 4Q29 5 37 7v25q-8-2-17 4-9-6-17-4zM20 11v25M8 14l7 2m-7 4 7 2m17-8-7 2m7 4-7 2"/></svg>
+        {{ journal.title }}
+      </a>
+      <a class="rss" href="{% url 'django_blog:feed' %}">RSS <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>{% block content %}{% endblock %}</main>
+    <footer><a href="{% url 'django_blog:list' %}">{{ journal.title }}</a><a href="#top">{% translate 'Back to top' %} ↑</a></footer>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -31,6 +31,7 @@ ROOT_URLCONF = "example.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -56,7 +57,8 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 DJANGO_BLOG = {
     "TITLE": "Field Notes",
-    "DESCRIPTION": "A journal about everyday observations.",
+    "DESCRIPTION": "Walking routes, small discoveries and practical notes from the field.",
     "PAGE_SIZE": 8,
     "COMMENTS": True,
+    "PRODUCTS": "example.cards.REGISTRY",
 }
