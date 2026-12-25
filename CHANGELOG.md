@@ -1,5 +1,10 @@
 # Changes
 
+## 0.4.0
+
+- Introduce the native schema, migration, scheduled publication and example Django project.
+- Keep existing applications on their own migrations through the separate integration configuration.
+
 ## 0.3.0
 
 - Centralize publication and partial updates, visibility rules and cached hit counts for host models.
