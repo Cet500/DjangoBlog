@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-blog"
-version = "0.9.0"
+version = "0.9.1"
 description = "Reusable Django blog with a portable rich-text and article-card pipeline"
 readme = "README.md"
 license = "MIT"
@@ -25,7 +25,7 @@ Issues = "https://github.com/Cet500/DjangoBlog/issues"
 packages = ["src/django_blog"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/django_blog", "tests", "docs", "example", "LICENSE", "README.md", "CHANGELOG.md", "pyproject.toml"]
+only-include = ["src/django_blog", "tests", "docs", "example", "LICENSE", "README.md", "CHANGELOG.md", "pyproject.toml"]
 exclude = ["**/*.sqlite3*", "**/media/**", "**/staticfiles/**", "**/__pycache__/**", "**/*.pyc", "**/.env*"]
 
 [tool.ruff]

@@ -3,7 +3,7 @@
 Install a tagged build and commit the resolved dependency lock. For example, with uv and Git installed:
 
 ```sh
-uv add "django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.0"
+uv add "django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.1"
 ```
 
 Use a standard Django project with auth, sessions, staticfiles, admin and the

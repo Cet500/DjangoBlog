@@ -1,5 +1,10 @@
 # Changes
 
+## 0.9.1
+
+- Restrict source distributions to explicitly selected package and example directories.
+- Verify source and wheel contents against the tracked files in CI.
+
 ## 0.9.0
 
 - Bind host models, relationship checks, reading-time updates and publication timers through settings.
