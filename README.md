@@ -12,6 +12,7 @@ permissions for integrations, media storage and the product catalogue.
 | New site | `[django]` | [Native app, admin and templates](docs/application.md) |
 | Existing Django app | `[django]`, optional `[tags]` | [Adapters for existing models](docs/integration.md) |
 | Authoring tool | base package | [Content pipeline and marker reference](docs/integration.md#content-outside-django) |
+| Optional staff API | `[django]` | [Publishing and scheduling](docs/api.md) |
 | Existing database | `[django]` | [Rehearsing a verified copy](docs/import.md) |
 
 ## Try a local journal

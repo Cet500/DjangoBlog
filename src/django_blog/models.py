@@ -220,3 +220,16 @@ class Comment(models.Model):
 
     def __str__(self):
         return self.content[:60]
+
+
+class PublicationReceipt(models.Model):
+    """Deduplicate a client's create requests without retaining input documents."""
+
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    key = models.UUIDField()
+    fingerprint = models.CharField(max_length=64)
+    response = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["actor", "key"], name="blog_actor_publication_key")]

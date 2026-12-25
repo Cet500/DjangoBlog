@@ -1,5 +1,10 @@
 # Changes
 
+## 0.6.0
+
+- Add shared timestamp, receipt and directory helpers for existing publication APIs.
+- Offer an opt-in native API for authenticated article submission, scheduling, file uploads, editing and directory access.
+
 ## 0.5.0
 
 - Ship native lists, detail pages, public RSS, admin, a runnable journal and a verified import command.
