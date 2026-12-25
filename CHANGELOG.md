@@ -1,5 +1,10 @@
 # Changes
 
+## 0.8.0
+
+- Bundle the unchanged SCEditor 3.2.3-fork.5 distribution as an optional staticfiles app with its original licence.
+- Share admin media definitions and enable product preview in the example journal.
+
 ## 0.7.0
 
 - Use one display pipeline with host callbacks for responsive pictures, gallery slides and article cards.

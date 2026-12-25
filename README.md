@@ -29,8 +29,8 @@ uv run --no-sync python example/manage.py runserver
 
 Open [the journal](http://127.0.0.1:8000/blog/) or create a local administrator
 with `uv run --no-sync python example/manage.py createsuperuser`. The demo uses
-SQLite and a disabled author account. It includes no editor distribution or
-external services. The example settings are for local development only.
+SQLite and a disabled author account. The optional [SCEditor integration](docs/editor.md) is enabled. No external
+services are required. The example settings are for local development only.
 
 ## Test
 
@@ -40,4 +40,4 @@ uv run --no-sync python example/manage.py test example.tests
 uv run --no-sync python example/manage.py makemigrations --check --dry-run
 ```
 
-See the [changelog](CHANGELOG.md) and [MIT licence](LICENSE).
+See the [changelog](CHANGELOG.md), [MIT licence](LICENSE) and [SCEditor licence](src/django_blog/editor/static/assets/sceditor/LICENSE.md).

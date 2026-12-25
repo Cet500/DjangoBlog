@@ -3,7 +3,7 @@
 Install a tagged build and commit the resolved dependency lock. For example, with uv and Git installed:
 
 ```sh
-uv add "django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.7.0"
+uv add "django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.8.0"
 ```
 
 Use a standard Django project with auth, sessions, staticfiles, admin and the
@@ -63,8 +63,9 @@ notifications from the scheduler.
 - Use `article.related.add(other)` for a directed relationship. Ordinary M2M
   writes and admin validate limits. Bulk writes bypass Django signals and must
   be validated separately.
-- The admin uses a plain textarea by default. To enable the optional SCEditor
-  integration set `EDITOR_JS` and `EDITOR_CSS` to lists of host static paths.
+- The admin uses a plain textarea by default. Add `"django_blog.editor"` to
+  `INSTALLED_APPS` to use the [bundled SCEditor assets](editor.md).
+  To provide your own editor build, set `EDITOR_JS` and `EDITOR_CSS` to lists of host static paths.
   Include the editor and its XHTML, undo and icon extensions in dependency order.
   Keep the editor assets under `assets/sceditor/`. The host supplies the marker
   extension, themes and preview stylesheet. The package supplies initialization.

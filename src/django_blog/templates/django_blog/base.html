@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ journal.title }}{% endblock %}</title>
   {% block metadata %}<meta name="description" content="{{ journal.description }}">{% endblock %}
+  <link rel="icon" href="{% static 'django_blog/journal.svg' %}" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" href="{% url 'django_blog:feed' %}">
   <link rel="stylesheet" href="{% static 'django_blog/journal.css' %}">
   {% block head %}{% endblock %}

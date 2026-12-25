@@ -1,9 +1,13 @@
 from django import forms
+from django.apps import apps
 from django.contrib import admin
 from django.forms.models import BaseInlineFormSet
+from django.templatetags.static import static
+from django.utils.translation import get_language
 
 from .authoring import validate_body
 from .conf import option, related_limit, topic_limit
+from .editor.media import editor_media
 from .models import (
     Article,
     ArticleCategory,
@@ -122,15 +126,39 @@ class ArticleAdmin(ProductEditorMixin, admin.ModelAdmin):
         initial.setdefault("author", request.user.pk)
         return initial
 
-    @property
-    def media(self):
-        media = super().media
-        if not option("EDITOR_JS"):
-            return media
-        return media + forms.Media(
-            css={"all": option("EDITOR_CSS", [])},
-            js=[*option("EDITOR_JS"), "django_blog/sceditor_init.js", "django_blog/editor_start.js"],
-        )
+    @staticmethod
+    def _language():
+        return "ru" if (get_language() or "").startswith("ru") else "en"
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if (
+            field
+            and db_field.name == "rich_content"
+            and (apps.is_installed("django_blog.editor") or option("EDITOR_JS"))
+        ):
+            field.widget.attrs.update(
+                {
+                    "data-editor-language": self._language(),
+                    "data-editor-content": static("assets/sceditor/themes/content/default.min.css"),
+                    "data-preview-style": static("django_blog/editor_preview.css"),
+                    "data-product-style": static(option("PRODUCT_STYLE", "django_blog/editor_preview.css")),
+                }
+            )
+        return field
+
+    def render_change_form(self, request, context, **kwargs):
+        if option("EDITOR_JS"):
+            media = forms.Media(
+                css={"all": option("EDITOR_CSS", [])},
+                js=[*option("EDITOR_JS"), "django_blog/sceditor_init.js", "django_blog/editor_start.js"],
+            )
+        elif apps.is_installed("django_blog.editor"):
+            media = editor_media(self._language(), styles=("django_blog/editor_admin.css",))
+        else:
+            media = forms.Media()
+        context["media"] += media
+        return super().render_change_form(request, context, **kwargs)
 
 
 @admin.register(Category)

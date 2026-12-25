@@ -13,8 +13,8 @@ function initArticleEditors(options) {
 		sceditor.create(textarea, {
 			...options.editor,
 			format: 'xhtml',
-			style: assetBase + 'themes/content/default.min.css',
-			previewStyle: products ? [preview, options.productStyles || assetBase + '../../css/article-products.css'] : preview,
+			style: textarea.dataset.editorContent || assetBase + 'themes/content/default.min.css',
+			previewStyle: products && options.productStyles !== preview ? [preview, options.productStyles || assetBase + '../../css/article-products.css'] : preview,
 			productUrl: products || '',
 			productTypes: products ? JSON.parse(textarea.dataset.productTypes) : null,
 			plugins: 'undo',

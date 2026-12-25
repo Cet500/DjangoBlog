@@ -1,0 +1,22 @@
+/* Limit the overrides to the editor inside Django's change form. */
+.change-form .form-row:has(.sceditor-container) { overflow: visible }
+.change-form .sceditor-container { min-width: 0; max-width: 100%; box-sizing: border-box }
+.change-form .aligned .fieldBox:has(.sceditor-container) { min-width: 0; width: 100% }
+.change-form .sceditor-container .sceditor-toolbar { white-space: normal }
+.change-form .sceditor-container .sceditor-group { white-space: nowrap }
+.change-form .sceditor-heading-picker .sceditor-heading-option {
+    color: #222;
+    background: transparent;
+    text-decoration: none !important;
+}
+.change-form .sceditor-heading-picker .sceditor-heading-option:is(:hover, :focus) { background: #eee }
+.change-form .sceditor-heading-option :is(p,h2,h3,h4,h5) {
+    background: none;
+    color: inherit;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;
+}

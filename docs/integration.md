@@ -64,7 +64,7 @@ html = render(stored)
 | Statistics | `[stats][stat 12 cm]Length[/stat][/stats]` | One to four values per group |
 | Icon | `[fa solid check]` | Inline, requires the host's icon styles |
 
-Put each block in its own paragraph. Provide paths to the optional editor and its themes yourself. The package ships the initialization adapter, not the editor or its assets. Load `django_blog/sceditor_init.js` after SCEditor and call `initArticleEditors({selector: "textarea[name=rich_content]"})`. Native textareas and details elements also work with JavaScript off. `django_blog/article-gallery.js` uses Swiper when supplied by the host.
+Put each block in its own paragraph. Use the [optional editor app](editor.md) or supply your own assets. Load `django_blog/sceditor_init.js` after SCEditor and call `initArticleEditors({selector: "textarea[name=rich_content]"})`. Native textareas and details elements also work with JavaScript off. `django_blog/article-gallery.js` uses Swiper when supplied by the host.
 
 
 ## Host models and templates
