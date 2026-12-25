@@ -18,6 +18,7 @@ from .chronology import (
     ordered,
 )
 from .conf import configured, option, related_limit
+from .content.toc import toc_label_html
 from .models import Article, ArticleCategory, Category, Tag
 from .visibility import can_view_internal
 
@@ -113,6 +114,7 @@ def detail(request, slug):
             "journal": journal(),
             "article": article,
             "body": article.rich_content_html,
+            "contents": [{**item, "label": toc_label_html(item["text"])} for item in article.toc_json],
             "categories": article.visible_categories(request.user),
             "tags": article.tags.all(),
             "comments": comments,

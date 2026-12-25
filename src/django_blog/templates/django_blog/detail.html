@@ -22,9 +22,9 @@
   </div>
   {% if article.short_text %}<p class="lead">{{ article.short_text }}</p>{% endif %}
   {% if article.hero_image %}<img class="hero" src="{{ article.hero_image.url }}" alt="">{% elif article.cover %}<img class="hero" src="{{ article.cover.url }}" alt="">{% endif %}
-  {% if article.toc_json %}
+  {% if contents %}
     <nav class="contents" aria-label="{% translate 'Contents' %}">
-      {% for item in article.toc_json %}<a href="#{{ item.anchor }}" class="level-{{ item.level }}">{{ item.text }}</a>{% endfor %}
+      {% for item in contents %}<a href="#{{ item.anchor }}" class="level-{{ item.level }}">{{ item.label }}</a>{% endfor %}
     </nav>
   {% endif %}
   <div class="prose">{{ body }}</div>

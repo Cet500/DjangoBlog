@@ -154,7 +154,7 @@ class ArticleAdmin(ProductEditorMixin, admin.ModelAdmin):
                 js=[*option("EDITOR_JS"), "django_blog/sceditor_init.js", "django_blog/editor_start.js"],
             )
         elif apps.is_installed("django_blog.editor"):
-            media = editor_media(self._language(), styles=("django_blog/editor_admin.css",))
+            media = editor_media(self._language())
         else:
             media = forms.Media()
         context["media"] += media

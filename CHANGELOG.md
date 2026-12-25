@@ -1,5 +1,12 @@
 # Changes
 
+## 0.9.2
+
+- Keep admin menus visible on narrow screens and inside short editor fields.
+- Share dropdown and heading styles across hosts and the native admin.
+- Render icon markers in the table of contents while escaping the surrounding text.
+- Test the native journal both with and without the optional taggit integration.
+
 ## 0.9.1
 
 - Restrict source distributions to explicitly selected package and example directories.

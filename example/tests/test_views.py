@@ -90,6 +90,17 @@ class Readers(TestCase):
         self.assertNotContains(page, "<script>bad")
         self.assertNotContains(page, 'href="javascript:')
 
+    def test_icon_in_contents_uses_escaped_label_and_same_anchor(self):
+        self.first.rich_content = "<h2>[fa solid check] Notes &amp; &lt;examples&gt;</h2>"
+        self.first.save(update_fields=["rich_content"])
+        response = self.client.get(self.first.get_absolute_url())
+        self.assertNotContains(response, "[fa ")
+        self.assertContains(response, 'class="fa-solid fa-check toc-fa"', count=1)
+        self.assertContains(response, 'href="#notes-examples"')
+        self.assertContains(response, 'id="notes-examples"')
+        self.assertContains(response, "Notes &amp; &lt;examples&gt;", count=2)
+        self.assertNotContains(response, "<examples>")
+
     def test_filter_and_primary(self):
         for obj, expected in [(self.notes, self.field), (self.city, self.city)]:
             response = self.client.get(obj.get_absolute_url())

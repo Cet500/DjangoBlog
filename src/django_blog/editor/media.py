@@ -6,7 +6,9 @@ from django import forms
 def editor_files(language="en", *, init="django_blog/editor_start.js", styles=(), scripts=()):
     if language not in {"en", "ru"}:
         raise ValueError("The included SCEditor build provides en and ru.")
-    css = {"all": ("assets/sceditor/themes/square.min.css", *styles)}
+    # All Django hosts need the same row overflow and heading rules.
+    sheets = ("assets/sceditor/themes/square.min.css", "django_blog/editor_admin.css", *styles)
+    css = {"all": tuple(dict.fromkeys(sheets))}
     js = (
         "assets/sceditor/sceditor.min.js",
         "assets/sceditor/icons/monocons.min.js",

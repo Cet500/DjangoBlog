@@ -1,9 +1,25 @@
 /* Limit the overrides to the editor inside Django's change form. */
+/* Django clips short empty editors and their open menus at the row boundary. */
 .change-form .form-row:has(.sceditor-container) { overflow: visible }
-.change-form .sceditor-container { min-width: 0; max-width: 100%; box-sizing: border-box }
+.change-form .flex-container:has(.sceditor-container) { min-width: 0; max-width: 100% }
+.change-form .sceditor-container {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 240px;
+}
 .change-form .aligned .fieldBox:has(.sceditor-container) { min-width: 0; width: 100% }
 .change-form .sceditor-container .sceditor-toolbar { white-space: normal }
 .change-form .sceditor-container .sceditor-group { white-space: nowrap }
+.change-form .sceditor-container .sceditor-dropdown {
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 100%;
+    max-height: 65vh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+.change-form .sceditor-dropdown .sceditor-products { max-width: 100% }
 .change-form .sceditor-heading-picker .sceditor-heading-option {
     color: #222;
     background: transparent;

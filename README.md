@@ -16,7 +16,7 @@ permissions for integrations, media storage and the product catalogue.
 | Existing database | `[django]` | [Rehearsing a verified copy](docs/import.md) |
 
 Install a pinned version from GitHub with `uv add` or `pip install` using
-`"django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.1"`.
+`"django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.2"`.
 The native and integration apps are alternative installation modes. Start with
 the integration app for an existing site to preserve its migration history.
 
@@ -26,7 +26,7 @@ Use Python 3.12 or later. Run these commands from a checkout.
 
 ```sh
 uv venv
-uv pip install -e ".[django,tags]"
+uv pip install -e ".[django]"
 uv run --no-sync python example/manage.py migrate
 uv run --no-sync python example/seed.py
 uv run --no-sync python example/manage.py runserver

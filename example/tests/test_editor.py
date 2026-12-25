@@ -14,6 +14,17 @@ class EditorIntegrationTests(TestCase):
         self.editor = get_user_model().objects.create_superuser(username="admin")
         self.client.force_login(self.editor)
 
+    def test_both_languages_load_admin_styles_once_before_host_styles(self):
+        for language in ("ru", "en"):
+            with self.subTest(language=language):
+                css, _ = editor_files(language, styles=("django_blog/editor_admin.css", "host.css"))
+                self.assertEqual(
+                    css["all"],
+                    ("assets/sceditor/themes/square.min.css", "django_blog/editor_admin.css", "host.css"),
+                )
+                default, _ = editor_files(language)
+                self.assertEqual(default["all"].count("django_blog/editor_admin.css"), 1)
+
     def test_assets_and_localization(self):
         css, js = editor_files("ru", init="local.js", scripts=("price.js",))
         self.assertEqual(js[-2:], ("local.js", "price.js"))
@@ -30,7 +41,7 @@ class EditorIntegrationTests(TestCase):
             response = self.client.get(reverse("admin:django_blog_article_add"))
         self.assertContains(response, "sceditor.min.js")
         self.assertContains(response, "languages/ru.min.js")
-        self.assertContains(response, "editor_admin.css")
+        self.assertContains(response, "editor_admin.css", count=1)
         self.assertContains(response, "data-product-url")
         response = self.client.get(reverse("admin:django_blog_article_changelist"))
         self.assertNotContains(response, "sceditor.min.js")

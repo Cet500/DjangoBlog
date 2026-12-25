@@ -1,4 +1,28 @@
 function initArticleEditors(options) {
+	// SCEditor anchors menus at the toolbar button, even when it is on the
+	// right edge of a wrapped toolbar. Keep the menu inside the form field.
+	function fitMenus(editor) {
+		if (!editor || !editor.getContentAreaContainer) return;
+		const container = editor.getContentAreaContainer().closest('.sceditor-container');
+		if (!container || !container.closest('.change-form')) return;
+		let current, resize;
+		new MutationObserver(function() {
+			const menu = container.querySelector(':scope > .sceditor-dropdown');
+			if (current === menu) return;
+			if (resize) resize.disconnect();
+			current = menu;
+			if (!menu) return;
+			const left = menu.style.left || '0px';
+			function position() {
+				menu.style.left = 'clamp(0px, ' + left + ', 100% - ' + menu.offsetWidth + 'px)';
+			}
+			position();
+			// A BB-code picker can change size when it switches to an input form.
+			resize = new ResizeObserver(position);
+			resize.observe(menu);
+		}).observe(container, {childList: true});
+	}
+
 	if (typeof sceditor === "undefined") return;
 	var editorScript = document.querySelector('script[src*="assets/sceditor/sceditor.min.js"]');
 	var assetBase = editorScript
@@ -36,6 +60,7 @@ function initArticleEditors(options) {
 				'#eeeeee,#FF56FF,#FF30DC,#F012BE,#D900A7,#B20080,#fbb8ec|' +
 				'#ffffff,#F551FF,#CF2BE7,#B10DC9,#9A00B2,#9A00B2,#e8b6ef',
 		});
+		fitMenus(sceditor.instance(textarea));
 	});
 
 	var forms = document.querySelectorAll('form');

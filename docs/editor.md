@@ -35,6 +35,10 @@ class Media:
 ```
 
 The `editor_media` helper returns a Django `forms.Media` object for change forms.
+Both helpers load the editor theme, then `django_blog/editor_admin.css`, then
+the host styles. These rules let menus extend beyond short Django form rows
+and let the editor shrink alongside a sidebar. Avoid a fixed minimum width on
+the editor or text area. Add site styles through `styles` to preserve this order.
 The two included languages are `en` and `ru`. The `scripts` option appends local
 scripts after initialization. For the built-in admin, use `PRODUCT_STYLE` to
 load a site-specific card stylesheet inside the preview frame.
