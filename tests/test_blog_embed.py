@@ -1,6 +1,9 @@
 import unittest
 
-from django_blog.content.blog_embed import collect_blog_embed_ids, replace_blog_embed_markers
+from django_blog.content.blog_embed import (
+    collect_blog_embed_ids,
+    replace_blog_embed_markers,
+)
 
 
 class BlogEmbedTests(unittest.TestCase):

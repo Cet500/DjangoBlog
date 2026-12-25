@@ -12,6 +12,7 @@ def watch_related(model, field_name, limit, *, self_message, limit_message):
     def validate(sender, instance, action, reverse, pk_set, using, **kwargs):
         if action != "pre_add" or not pk_set:
             return
+        maximum = limit() if callable(limit) else limit
         if instance.pk in pk_set:
             raise ValidationError(self_message)
         ids = pk_set if reverse else [instance.pk]
@@ -26,13 +27,13 @@ def watch_related(model, field_name, limit, *, self_message, limit_message):
         if reverse:
             existing = links.filter(**{source + "__in": pk_set})
             over_limit = (
-                existing.values(source).annotate(total=Count("pk")).filter(total__gte=limit).exists()
+                existing.values(source).annotate(total=Count("pk")).filter(total__gte=maximum).exists()
             )
         else:
             count = links.filter(**{source: instance.pk}).count()
-            over_limit = count + len(pk_set) > limit
-        if limit <= 0 or over_limit:
-            raise ValidationError(limit_message, params={"count": limit})
+            over_limit = count + len(pk_set) > maximum
+        if maximum <= 0 or over_limit:
+            raise ValidationError(limit_message, params={"count": maximum})
 
     m2m_changed.connect(
         validate,
