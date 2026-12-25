@@ -116,3 +116,37 @@ class Readers(TestCase):
         self.user.is_superuser = True
         self.user.save()
         self.assertContains(self.client.get(url), "rich_content")
+
+    def test_existing_template_callbacks_use_actual_image_positions(self):
+        from django.utils.html import format_html
+
+        from django_blog.rendering import HostRenderer
+
+        def picture(image, *, alt, css_class, loading):
+            return format_html(
+                '<img class="{}" loading="{}" src="{}" alt="{}">', css_class, loading, image.image.url, alt
+            )
+
+        renderer = HostRenderer(
+            public_articles=Article.objects.published,
+            card=lambda post: format_html("<b>{}</b>", post.title),
+            picture=picture,
+            gallery_template="test_gallery.html",
+        )
+        self.last.rich_content = (
+            "<h2>  An old heading  </h2>[gallery 1 9223372036854775807][blog %d]" % self.first.pk
+        )
+        with self.settings(DJANGO_BLOG={"RENDERER": renderer}):
+            html = self.last.rich_content_html
+        self.assertIn("  An old heading  </h2>", html)
+        self.assertEqual(html.count("<img "), 2)
+        self.assertEqual(html.count('loading="eager"'), 1)
+        self.assertIn("<b>First</b>", html)
+        self.assertNotIn("<em>Image</em>", html)
+
+    def test_product_card_only_uses_public_mapping(self):
+        self.last.rich_content = (
+            f"[product django_blog.category {self.city.pk}][product django_blog.category {self.staff.pk}]"
+        )
+        self.assertIn("City", self.last.rich_content_html)
+        self.assertNotIn("Staff only", self.last.rich_content_html)

@@ -1,5 +1,10 @@
 # Changes
 
+## 0.7.0
+
+- Use one display pipeline with host callbacks for responsive pictures, gallery slides and article cards.
+- Preserve whitespace in older headings and limit gallery work to available images.
+
 ## 0.6.0
 
 - Add shared timestamp, receipt and directory helpers for existing publication APIs.

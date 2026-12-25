@@ -19,7 +19,6 @@ from .chronology import (
 )
 from .conf import configured, option, related_limit
 from .models import Article, ArticleCategory, Category, Tag
-from .rendering import default_body
 
 
 def journal():
@@ -109,7 +108,7 @@ def detail(request, slug):
         {
             "journal": journal(),
             "article": article,
-            "body": default_body(article, public),
+            "body": article.rich_content_html,
             "categories": article.visible_categories(request.user),
             "tags": article.tags.all(),
             "comments": comments,

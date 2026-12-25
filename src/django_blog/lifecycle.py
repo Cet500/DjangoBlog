@@ -3,6 +3,7 @@
 from django.db import models, router
 from django.utils import timezone
 
+from .conf import configured
 from .content import prepare
 from .publication import display_datetime, show_updated_at
 from .reading_time import article_minutes
@@ -18,6 +19,15 @@ class ArticleLifecycle(models.Model):
 
     class Meta:
         abstract = True
+
+    @property
+    def rich_content_html(self):
+        renderer = configured("RENDERER")
+        if renderer:
+            return renderer(self)
+        from .rendering import default_body
+
+        return default_body(self, type(self).objects.published())
 
     @property
     def display_at(self):

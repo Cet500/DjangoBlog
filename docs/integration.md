@@ -65,3 +65,50 @@ html = render(stored)
 | Icon | `[fa solid check]` | Inline, requires the host's icon styles |
 
 Put each block in its own paragraph. Provide paths to the optional editor and its themes yourself. The package ships the initialization adapter, not the editor or its assets. Load `django_blog/sceditor_init.js` after SCEditor and call `initArticleEditors({selector: "textarea[name=rich_content]"})`. Native textareas and details elements also work with JavaScript off. `django_blog/article-gallery.js` uses Swiper when supplied by the host.
+
+
+## Host models and templates
+
+An existing model can inherit from the abstract `django_blog.lifecycle.ArticleLifecycle`
+while retaining its own concrete fields. It expects `rich_content`, `toc_json`,
+`reading_time`, `created_at`, `updated_at`, `is_published`, `publish_at`,
+`published_at` and an `inline_images` reverse manager. Call `super().save()` after
+any site-specific preprocessing. Shared querysets are available from
+`django_blog.visibility.ArticleQuerySet`. Override `staff_policy` as a static
+method to use the site's access rules.
+
+For custom image markup use one renderer object. Only trusted, escaped callbacks
+should return HTML. The package sanitizes stored content, rebuilds anchors and
+expands all markers in the same order used by its native app.
+
+```python
+# journal/presentation.py
+from django.template.loader import render_to_string
+from django.utils.html import format_html
+from django_blog.rendering import HostRenderer
+from .models import Entry
+
+
+def picture(image, *, alt, css_class, loading):
+    return format_html(
+        '<img src="{}" alt="{}" class="{}" loading="{}">',
+        image.image.url, alt, css_class, loading,
+    )
+
+
+renderer = HostRenderer(
+    public_articles=Entry.objects.published,
+    card=lambda post: render_to_string("journal/card.html", {"article": post}),
+    picture=picture,
+    gallery_template="journal/gallery.html",
+)
+```
+
+Set `DJANGO_BLOG["RENDERER"] = "journal.presentation.renderer"` and render
+`{{ entry.rich_content_html }}`. Each slide supplies `picture_html` and `caption`.
+The gallery receives `slides` and `gallery_index`. Use `prefix` and `slide_key`
+to match existing CSS and template variable names. Register
+`watch_inline_images`, `watch_topics` and `watch_related` in the host app's
+`ready()` if the host uses those features. Set `DJANGO_BLOG["SCHEDULER"]` to
+the dotted path of a host callback accepting `request=` before enabling
+the shared middleware in integration mode.

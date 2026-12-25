@@ -91,7 +91,7 @@ _CYRILLIC_MAP = {
 }
 
 
-def strip_heading_blocks(inner_html: str | None) -> str:
+def strip_heading_blocks(inner_html: str | None, *, preserve_spacing=False) -> str:
     """Drop pictures, galleries, article cards and FAQ markers from a heading."""
     if not inner_html:
         return ""
@@ -102,7 +102,7 @@ def strip_heading_blocks(inner_html: str | None) -> str:
     cleaned = _FAQ_MARKER_RE.sub(" ", cleaned)
     cleaned = _strip_marker_blocks(cleaned, _stats_ranges)
     cleaned = _STATS_MARKER_RE.sub(" ", cleaned)
-    return " ".join(cleaned.split())
+    return cleaned if preserve_spacing else " ".join(cleaned.split())
 
 
 def plain_heading_text(inner_html: str | None) -> str:
@@ -157,7 +157,9 @@ def slugify_heading(text: str) -> str:
     return slug
 
 
-def build_toc_and_anchors(html: str | None) -> tuple[str, list[dict[str, str | int]]]:
+def build_toc_and_anchors(
+    html: str | None, *, preserve_spacing=False
+) -> tuple[str, list[dict[str, str | int]]]:
     if not html:
         return "", []
 
@@ -175,7 +177,7 @@ def build_toc_and_anchors(html: str | None) -> tuple[str, list[dict[str, str | i
             pieces.append(match.group(0))
             cursor = match.end()
             continue
-        inner = strip_heading_blocks(match.group(3) or "")
+        inner = strip_heading_blocks(match.group(3) or "", preserve_spacing=preserve_spacing)
         text = toc_label_text(inner)
         slug_text = plain_heading_text(inner)
         if not text and not slug_text:
