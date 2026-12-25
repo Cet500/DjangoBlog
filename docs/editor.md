@@ -1,27 +1,20 @@
-# Optional rich-text editor
+# Подключение SCEditor
 
-Add `"django_blog.editor"` next to `"django_blog"` or `"django_blog.integration"`
-in `INSTALLED_APPS` and run the project's normal static collection step. This
-additional Django app supplies static files. It has no models or migrations.
-The native admin loads the editor on article change forms. Without this app
-the default admin uses a textarea. Existing hosts can also supply their own build.
+Добавьте `"django_blog.editor"` в `INSTALLED_APPS` рядом с `"django_blog"` или `"django_blog.integration"` и соберите статику обычным для проекта способом. Модуль поставляет только статические файлы. У него нет моделей и миграций.
 
-The upstream editor and the [SCEditor fork](https://github.com/Cet500/SCEditor)
-have independent release histories. This distribution includes an unchanged
-copy of the [3.2.3-fork.5 release](https://github.com/Cet500/SCEditor/releases/tag/v3.2.3-fork.5)
-under `src/django_blog/editor/static/assets/sceditor/`, including its
-[original MIT licence](../src/django_blog/editor/static/assets/sceditor/LICENSE.md).
-The source archive `sceditor-3.2.3-fork.5.zip` has SHA-256
+Встроенная админка подключает редактор в форме статьи. Без модуля используется обычное текстовое поле. Существующий сайт может поставлять собственную сборку.
+
+## Версия и лицензия
+
+У исходного редактора и [форка SCEditor](https://github.com/Cet500/SCEditor) независимые истории выпусков. В каталоге `src/django_blog/editor/static/assets/sceditor/` находится неизменённая копия [сборки 3.2.3-fork.5](https://github.com/Cet500/SCEditor/releases/tag/v3.2.3-fork.5) с [оригинальной лицензией MIT](../src/django_blog/editor/static/assets/sceditor/LICENSE.md).
+
+Контрольная сумма SHA-256 архива `sceditor-3.2.3-fork.5.zip` равна
 `9add967b85e24f820bd5728ef47740ee07733f9e4ad0be0b811e2d323b23d59f`.
-The accompanying `version.txt` identifies that build. Installation and page
-requests do not fetch JavaScript from an external service.
+Версия указана в `version.txt`. При установке и открытии страниц JavaScript загружается из поставки проекта без обращения к внешним сервисам.
 
-## Host admin
+## Админка существующего проекта
 
-Remove any duplicate copies of the editor files from the host once
-`manage.py findstatic assets/sceditor/sceditor.min.js` resolves the desired build.
-Keep local preview styles and project-specific startup code. A host admin can
-use the shared file list directly.
+Проверьте через `python manage.py findstatic assets/sceditor/sceditor.min.js`, что Django находит нужную сборку. Затем удалите дубли редактора из проекта. Сохраните локальные стили предпросмотра и код запуска. Для класса админки можно подключить общий список файлов.
 
 ```python
 from django_blog.editor.media import editor_files
@@ -34,15 +27,10 @@ class Media:
     )
 ```
 
-The `editor_media` helper returns a Django `forms.Media` object for change forms.
-Both helpers load the editor theme, then `django_blog/editor_admin.css`, then
-the host styles. These rules let menus extend beyond short Django form rows
-and let the editor shrink alongside a sidebar. Avoid a fixed minimum width on
-the editor or text area. Add site styles through `styles` to preserve this order.
-The two included languages are `en` and `ru`. The `scripts` option appends local
-scripts after initialization. For the built-in admin, use `PRODUCT_STYLE` to
-load a site-specific card stylesheet inside the preview frame.
+В примере для английской локали передано `"en"`. Для русской укажите `"ru"`. Функция `editor_media` возвращает объект Django `forms.Media` для формы редактирования.
 
-The editor shows the configured product picker only when a registry is provided.
-Keep object visibility inside the registry queryset. Static files are public and
-must contain no credentials.
+Обе функции загружают сначала тему редактора, затем `django_blog/editor_admin.css`, затем стили сайта. Так меню может выходить за границы короткой строки формы, а редактор помещается рядом с боковой панелью. Избегайте фиксированной минимальной ширины редактора и текстового поля. Передавайте CSS проекта через `styles`, чтобы сохранить порядок загрузки.
+
+Параметр `scripts` добавляет локальные скрипты после инициализации. Во встроенной админке укажите `PRODUCT_STYLE`, чтобы подключить стили карточек сайта в окне предпросмотра.
+
+Выбор товара доступен только при настроенном реестре. Ограничивайте видимость объектов в queryset реестра. Статика доступна публично, поэтому исключите из неё любые данные доступа.

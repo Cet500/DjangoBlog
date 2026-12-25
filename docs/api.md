@@ -1,23 +1,20 @@
-# Optional publication API
+# API публикации статей
 
-Include this URL configuration only when the host needs the default staff API.
-Installing the blog or the integration adapter alone exposes no API URLs.
+Подключайте маршруты только для проектов, которым нужен встроенный API для сотрудников. Установка блога или адаптера интеграции сама по себе не открывает API.
 
 ```python
 urlpatterns += [path("api/v1/", include("django_blog.api.urls"))]
 ```
 
-All endpoints require an active staff user with the corresponding Django model
-permission. Session authentication requires the normal Django CSRF token for writes.
-For machine clients, configure `DJANGO_BLOG["API_AUTHENTICATE"]` with a dotted
-path to a function `authenticate(bearer_token, permission)`. This mode accepts only
-an Authorization bearer header. It never falls back to cookies. The callback
-must validate the credential, expiry and scope, and return a Django user or
-`None`. Use a separate least-privileged actor for each integration. Keep tokens
-and rate limits in the host. Require HTTPS and configure upload size limits
-in the reverse proxy and Django settings.
+## Доступ
 
-| Method | Path under the chosen prefix | Permission |
+Все операции требуют активной учётной записи сотрудника с соответствующими правами Django. При сессионной аутентификации для записи требуется стандартный CSRF-токен.
+
+Для машинных клиентов укажите в `DJANGO_BLOG["API_AUTHENTICATE"]` путь к функции `authenticate(bearer_token, permission)`. В этом режиме принимается только заголовок `Authorization: Bearer …`. Перехода на авторизацию по cookies нет. Функция проверяет токен, срок его действия и область разрешений, затем возвращает пользователя Django или `None`.
+
+Для каждой интеграции заведите отдельную учётную запись с минимальными правами. Управление токенами и частотой запросов остаётся в проекте. Используйте HTTPS и ограничьте размер загрузок в настройках обратного прокси и Django.
+
+| Метод | Путь относительно выбранного префикса | Право |
 | --- | --- | --- |
 | GET | `articles/`, `articles/<id>/` | `django_blog.view_article` |
 | POST | `articles/` | `django_blog.add_article` |
@@ -25,16 +22,11 @@ in the reverse proxy and Django settings.
 | GET | `categories/` | `django_blog.view_category` |
 | GET | `tags/` | `django_blog.view_tag` |
 
-Lists support `q`, `after_id` and `limit` (1 to 100). They return `items` in
-ascending ID order and `next_after_id` or null. The article directory includes
-public and scheduled articles. It excludes hidden articles and ordinary drafts.
-The category directory lists public active categories. The tag directory lists
-available free tags.
+Для списков доступны параметры `q`, `after_id` и `limit` от 1 до 100. Ответ содержит `items` по возрастанию ID и `next_after_id` либо `null`. В перечень статей входят публичные и запланированные записи. Скрытые статьи и обычные черновики исключены. Справочники возвращают активные публичные рубрики и доступные свободные теги.
 
-## Create
+## Создание статьи
 
-Send a fresh lowercase UUIDv4 as the `Idempotency-Key` header for every new
-submission. A JSON request can look like this:
+Для каждой новой отправки создавайте UUIDv4 в нижнем регистре и передавайте его в заголовке `Idempotency-Key`. При повторе той же отправки сохраните ключ.
 
 ```json
 {
@@ -48,36 +40,34 @@ submission. A JSON request can look like this:
 }
 ```
 
-Only `title` and `html` are required. The server derives a stable slug. A missing
-or null deadline publishes immediately. A scheduled deadline must be a future
-RFC 3339 instant with seconds and an explicit offset. Category and tag selectors
-accept either slugs (`categories`, `tags`) or IDs (`category_ids`, `tag_ids`).
-Use existing entries. Related slugs must resolve to public articles.
-Optional `seo` fields are `title`, `description` and `keywords`.
+Обязательны только `title` и `html`. Сервер формирует постоянный slug. Если `publish_at` отсутствует или равен `null`, статья выходит сразу. Для отложенной публикации укажите будущий момент в формате RFC 3339 с секундами и явным смещением часового пояса.
 
-For uploads send a multipart request containing the same JSON in one `article`
-part, plus named file parts. Add an `images` member to the document, for example
+Выбирайте существующие рубрики и теги по slug (`categories`, `tags`) либо по ID (`category_ids`, `tag_ids`). В `related_articles` указывайте slug публичных статей. Необязательный объект `seo` поддерживает поля `title`, `description` и `keywords`.
+
+### Изображения
+
+Для загрузки файлов отправьте multipart-запрос. В одну часть с именем `article` поместите JSON, в отдельные именованные части — файлы. Пример значения поля `images` в JSON статьи —
+
 `{"cover":"front","hero":"wide","inline":[{"position":1,"part":"detail","alt_text":"Bridge","caption":"Upstream"}]}`.
-Use at most 12 inline images and refer to them by position in the text. Accepted
-inputs are JPEG, PNG and WebP, up to 10 MiB each, 8192 pixels per side, 24 million
-pixels total per image. Keep the entire request within 32 MiB and its JSON within
-256 KiB. Media storage must be configured by the host.
 
-A successful creation returns 201, a Location header and the fields `article_id`,
-`slug`, `url`, `status` and `publish_at`. An identical retry with the same actor
-and key returns the original response with 200, even after scheduled publication.
-A changed document or different file content under the same key returns 409.
-Use the detail endpoint for the current state.
+В текст можно вставить до 12 изображений по номеру позиции. В примере файл `detail` соответствует маркеру `[image 1]`. Проект должен настроить хранилище медиафайлов.
 
-## Change
+| Ограничение | Значение |
+| --- | --- |
+| Форматы | JPEG, PNG, WebP |
+| Один файл | До 10 МиБ |
+| Размер изображения | До 8192 пикселей по каждой стороне и 24 млн пикселей суммарно |
+| Весь запрос | До 32 МиБ |
+| JSON | До 256 КиБ |
 
-PATCH accepts a JSON subset of the fields above except `images`. Omitted fields
-are preserved. An empty list clears that relation. Setting `publish_at` to null
-releases a scheduled article. Article slugs remain stable. Writes with missing
-references, invalid markers or invalid schedules fail before the transaction
-commits. A validation response contains an `error` object with `code`, `message`
-and an optional `field`.
+### Ответ и повторная отправка
 
-Existing APIs can reuse `django_blog.contracts` for timestamp parsing,
-publication fields, pagination, ordered slug lookups and receipts while
-retaining their own wire format and authorization.
+При успешном создании сервер возвращает HTTP 201, заголовок `Location` и поля `article_id`, `slug`, `url`, `status`, `publish_at`. Повтор идентичного запроса от той же учётной записи с тем же ключом возвращает исходный ответ с HTTP 200 даже после выхода запланированной статьи. Если под тем же ключом изменились документ или содержимое файлов, сервер вернёт HTTP 409. Текущее состояние запрашивайте через `GET articles/<id>/`.
+
+## Редактирование
+
+В PATCH передавайте JSON только с изменяемыми полями. Поле `images` недоступно. Пропущенные поля сохраняют значения. Пустой список очищает соответствующую связь. Значение `publish_at: null` публикует запланированную статью. Slug остаётся прежним.
+
+Если ссылка ведёт на отсутствующий объект, разметка ошибочна или срок некорректен, транзакция не фиксируется. Ответ содержит объект `error` с полями `code`, `message` и при необходимости `field`.
+
+Существующие API могут использовать `django_blog.contracts` для разбора дат, полей публикации, пагинации, поиска по slug с сохранением порядка и обработки квитанций. Формат обмена и авторизация остаются у проекта.

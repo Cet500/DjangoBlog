@@ -1,28 +1,30 @@
 # DjangoBlog
 
+**Русский** · [English](docs/en/README.md)
+
 [![Tests](https://github.com/Cet500/DjangoBlog/actions/workflows/tests.yml/badge.svg)](https://github.com/Cet500/DjangoBlog/actions/workflows/tests.yml)
 
-A reusable article engine for Django. It handles rich text, publication schedules,
-categories, free tags, article and product cards, galleries, FAQ, statistics,
-reading time, chronological navigation and RSS. The host chooses templates,
-permissions for integrations, media storage and the product catalogue.
+DjangoBlog — приложение для публикации статей на Django. Оно обрабатывает HTML и BB-коды, строит оглавление, считает время чтения и публикует статьи по расписанию. Поддерживает рубрики, свободные теги, галереи, карточки статей и товаров, вопросы и ответы, статистику, навигацию по датам и RSS.
 
-| Starting point | Install | Entry point |
+Проект выбирает шаблоны, хранилище файлов, каталог товаров и права доступа для интеграций.
+
+## С чего начать
+
+| Задача | Зависимости | Руководство |
 | --- | --- | --- |
-| New site | `[django]` | [Native app, admin and templates](docs/application.md) |
-| Existing Django app | `[django]`, optional `[tags]` | [Adapters for existing models](docs/integration.md) |
-| Authoring tool | base package | [Content pipeline and marker reference](docs/integration.md#content-outside-django) |
-| Optional staff API | `[django]` | [Publishing and scheduling](docs/api.md) |
-| Existing database | `[django]` | [Rehearsing a verified copy](docs/import.md) |
+| Добавить блог на новый сайт | `[django]` | [Модели, админка и шаблоны](docs/application.md) |
+| Подключить существующий блог | `[django]`, при необходимости `[tags]` | [Интеграция с моделями проекта](docs/integration.md) |
+| Проверять и обрабатывать статьи вне Django | Базовый пакет | [Обработка текста и справочник BB-кодов](docs/integration.md#обработка-текста-вне-django) |
+| Публиковать статьи через API | `[django]` | [Создание, редактирование и отложенная публикация](docs/api.md) |
+| Перенести данные из существующей базы | `[django]` | [Пробный перенос и проверка данных](docs/import.md) |
 
-Install a pinned version from GitHub with `uv add` or `pip install` using
-`"django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.2"`.
-The native and integration apps are alternative installation modes. Start with
-the integration app for an existing site to preserve its migration history.
+Для установки конкретной версии с GitHub передайте команде `uv add` или `pip install` аргумент `"django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.2"`.
 
-## Try a local journal
+Выберите один режим подключения. Для нового проекта используйте `django_blog`. Если у сайта уже есть блог, начните с `django_blog.integration`, чтобы сохранить таблицы и историю миграций.
 
-Use Python 3.12 or later. Run these commands from a checkout.
+## Локальный запуск
+
+Понадобятся Python 3.12 или новее и uv. Выполните команды из корня репозитория.
 
 ```sh
 uv venv
@@ -32,12 +34,11 @@ uv run --no-sync python example/seed.py
 uv run --no-sync python example/manage.py runserver
 ```
 
-Open [the journal](http://127.0.0.1:8000/blog/) or create a local administrator
-with `uv run --no-sync python example/manage.py createsuperuser`. The demo uses
-SQLite and a disabled author account. The optional [SCEditor integration](docs/editor.md) is enabled. No external
-services are required. The example settings are for local development only.
+Откройте [демонстрационный блог](http://127.0.0.1:8000/blog/). Чтобы войти в админку, создайте пользователя командой `uv run --no-sync python example/manage.py createsuperuser`.
 
-## Test
+В примере используется SQLite и подключён [редактор SCEditor](docs/editor.md). Учётная запись автора примеров отключена. Для запуска не нужны внешние сервисы. Настройки примера предназначены только для локальной разработки.
+
+## Проверки
 
 ```sh
 uv run --no-sync python -m unittest discover -s tests
@@ -45,4 +46,4 @@ uv run --no-sync python example/manage.py test example.tests
 uv run --no-sync python example/manage.py makemigrations --check --dry-run
 ```
 
-See the [changelog](CHANGELOG.md), [MIT licence](LICENSE) and [SCEditor licence](src/django_blog/editor/static/assets/sceditor/LICENSE.md).
+[История изменений](CHANGELOG.md) · [Лицензия MIT](LICENSE) · [Лицензия SCEditor](src/django_blog/editor/static/assets/sceditor/LICENSE.md)

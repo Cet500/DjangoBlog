@@ -1,6 +1,6 @@
-# Integrating an existing blog
+# Подключение существующего блога
 
-Keep the existing tables, migration labels, URL names, image fields and permissions. Install the integration app for the shared assets. It does not create tables or register models.
+Чтобы сохранить таблицы, историю миграций, имена маршрутов, поля изображений и права сайта, подключите `django_blog.integration`. Этот режим предоставляет общие ресурсы без создания таблиц и регистрации собственных моделей.
 
 ```python
 INSTALLED_APPS += ["django_blog.integration"]
@@ -14,7 +14,9 @@ DJANGO_BLOG = {
 }
 ```
 
-All keys are optional. A registry can be a dict or a dotted path to a dict. Only allow public objects and trusted template paths. Keep private models, access checks, URL generation, pricing and image handling in the host.
+Все ключи необязательны. Реестр можно передать словарём или указать путь к нему. Регистрируйте только публично доступные объекты и доверенные пути к шаблонам. Закрытые модели, проверку прав, формирование URL, цены и обработку изображений оставьте в проекте.
+
+## Карточки объектов
 
 ```python
 # shop/cards.py
@@ -31,17 +33,17 @@ PRODUCTS = {
 }
 ```
 
-The example template receives a single `card` mapping. Use normal Django autoescaping and provide safe URLs from the registry.
+Шаблон получает один словарь `card`. Оставьте стандартное автоэкранирование Django и возвращайте из реестра безопасные URL.
 
 ```html
 <a href="{{ card.url }}"><strong>{{ card.title }}</strong> {{ card.meta }}</a>
 ```
 
-The renderer does not look up arbitrary Django models. It groups keys by registered type, fetches each type once and preserves the order of placeholders. Missing or unpublished objects disappear. Set up querysets with `select_related` or `prefetch_related` when fields traverse relationships.
+Обработчик ищет объекты только среди зарегистрированных типов. Он группирует ключи по типу, выполняет одну выборку на тип и сохраняет порядок маркеров. Отсутствующие и неопубликованные объекты пропускаются. Для полей связанных моделей настройте `select_related` или `prefetch_related` в запросе.
 
-## Content outside Django
+## Обработка текста вне Django
 
-The base install works without configuring Django. Use the same functions in a writing tool or a validator.
+Базовый пакет работает без настройки Django. Те же функции можно использовать в редакторе статей или валидаторе.
 
 ```python
 from django_blog.content import prepare, render, validate
@@ -52,34 +54,27 @@ stored, toc = prepare(body)
 html = render(stored)
 ```
 
-`validate` rejects malformed known markers. `prepare` sanitizes and assigns heading IDs. `render` accepts trusted rendering callbacks, including `render_image(position)`, `render_gallery(first, last, index)` and `render_products(keys)`. The last must return one HTML string per key, including empty strings for missing objects. `render_prepared` in the pipeline module is for already-sanitized content only.
+Функция `validate` отклоняет известные маркеры с ошибками. `prepare` очищает HTML и назначает заголовкам идентификаторы. `render` принимает доверенные функции вывода, в том числе `render_image(position)`, `render_gallery(first, last, index)` и `render_products(keys)`. Последняя должна вернуть по одной HTML-строке на каждый ключ. Для отсутствующего объекта верните пустую строку. Передавайте в `render_prepared` из модуля `pipeline` только очищенный текст.
 
-| Content | Example | Default rule |
-|---|---|---|
-| Image | `[image 1]` | Reference an inline image by position |
-| Gallery | `[gallery 1 3]` | Inclusive range, same endpoints show one image |
-| Article | `[blog 25]` | Up to three published articles, no self links |
-| Object | `[product shop.book 7]` | Up to five registered public cards |
-| FAQ | `[faq][q]When?[/q][a]Friday.[/a][/faq]` | One or more consecutive question and answer pairs |
-| Statistics | `[stats][stat 12 cm]Length[/stat][/stats]` | One to four values per group |
-| Icon | `[fa solid check]` | Inline, requires the host's icon styles |
+| Элемент | Пример | Правило по умолчанию |
+| --- | --- | --- |
+| Изображение | `[image 1]` | Номер позиции в статье |
+| Галерея | `[gallery 1 3]` | Обе границы включены. Одинаковые номера выводят одно изображение |
+| Статья | `[blog 25]` | До трёх опубликованных статей. Ссылка на саму статью запрещена |
+| Объект | `[product shop.book 7]` | До пяти карточек публичных объектов из реестра |
+| Вопросы и ответы | `[faq][q]Когда?[/q][a]В пятницу.[/a][/faq]` | Одна или несколько последовательных пар |
+| Статистика | `[stats][stat 12 см]Длина[/stat][/stats]` | От одного до четырёх значений в блоке |
+| Иконка | `[fa solid check]` | Вставляется в строку. Стили значков подключает сайт |
 
-Put each block in its own paragraph. Use the [optional editor app](editor.md) or supply your own assets. Load `django_blog/sceditor_init.js` after SCEditor and call `initArticleEditors({selector: "textarea[name=rich_content]"})`. Native textareas and details elements also work with JavaScript off. `django_blog/article-gallery.js` uses Swiper when supplied by the host.
+Помещайте каждый блок в отдельный абзац. Используйте [редактор из пакета](editor.md) либо собственную сборку. После SCEditor загрузите `django_blog/sceditor_init.js` и вызовите `initArticleEditors({selector: "textarea[name=rich_content]"})`. Обычные текстовые поля и элементы `details` работают и без JavaScript. Скрипт `django_blog/article-gallery.js` использует Swiper, если сайт его подключил.
 
+## Модели и шаблоны сайта
 
-## Host models and templates
+Существующая модель может наследовать абстрактный класс `django_blog.lifecycle.ArticleLifecycle` и сохранять собственные поля. Ей нужны `rich_content`, `toc_json`, `reading_time`, `created_at`, `updated_at`, `is_published`, `publish_at`, `published_at` и обратная связь `inline_images`. После локальной подготовки данных вызывайте `super().save()`.
 
-An existing model can inherit from the abstract `django_blog.lifecycle.ArticleLifecycle`
-while retaining its own concrete fields. It expects `rich_content`, `toc_json`,
-`reading_time`, `created_at`, `updated_at`, `is_published`, `publish_at`,
-`published_at` and an `inline_images` reverse manager. Call `super().save()` after
-any site-specific preprocessing. Shared querysets are available from
-`django_blog.visibility.ArticleQuerySet`. Override `staff_policy` as a static
-method to use the site's access rules.
+Общие методы выборки доступны в `django_blog.visibility.ArticleQuerySet`. Чтобы применить правила доступа сайта, переопределите статический метод `staff_policy`.
 
-For custom image markup use one renderer object. Only trusted, escaped callbacks
-should return HTML. The package sanitizes stored content, rebuilds anchors and
-expands all markers in the same order used by its native app.
+Для собственной разметки изображений настройте единый объект вывода. HTML должны возвращать только доверенные функции, которые экранируют данные. Пакет очищает сохранённый текст, заново строит якоря и раскрывает маркеры в том же порядке, что и самостоятельный блог.
 
 ```python
 # journal/presentation.py
@@ -104,20 +99,13 @@ renderer = HostRenderer(
 )
 ```
 
-Set `DJANGO_BLOG["RENDERER"] = "journal.presentation.renderer"` and render
-`{{ entry.rich_content_html }}`. Each slide supplies `picture_html` and `caption`.
-The gallery receives `slides` and `gallery_index`. Use `prefix` and `slide_key`
-to match existing CSS and template variable names.
+Задайте `DJANGO_BLOG["RENDERER"] = "journal.presentation.renderer"` и выведите `{{ entry.rich_content_html }}`. В каждом слайде есть `picture_html` и `caption`. Шаблон галереи получает `slides` и `gallery_index`. Параметры `prefix` и `slide_key` позволяют сохранить существующие CSS-классы и имена переменных шаблона.
 
-## Publication and maintenance commands
+## Публикация и обслуживание
 
-Use one app mode per settings file. Install `django_blog.integration` with
-the existing host app. Install `django_blog` when you want the native models
-and migrations. The optional `django_blog.editor` works with either mode.
+В одном файле настроек используйте один режим. С существующей моделью подключайте `django_blog.integration`. Для встроенных моделей и миграций выбирайте `django_blog`. Модуль `django_blog.editor` работает с обоими режимами.
 
-For an existing article model with an inline image relation, bind the signals
-once in settings. Remove equivalent manual signal connections from the host.
-Omit `ARTICLE_MODEL` if you only use the assets and standalone functions.
+Если у статьи есть связь с иллюстрациями, подключите сигналы один раз в настройках. Уберите из проекта дублирующие ручные подключения. Если нужны только статика и отдельные функции, пропустите `ARTICLE_MODEL`.
 
 ```python
 DJANGO_BLOG.update({
@@ -140,22 +128,12 @@ def after_publish(pk, deadline, *, request):
 timer = PublishTimer(Entry, after_publish)
 ```
 
-Set `TOPIC_FIELD` or `RELATED_FIELD` to `None` to skip that relation. The
-`inline_images` reverse foreign key supplies images with `position` and
-`image` fields. Changes to these images refresh the stored reading time.
-`SELF_LINK_ERROR` and `RELATED_LIMIT_ERROR` accept localized messages.
-The limit message may contain `%(count)s`.
+Чтобы пропустить связь, присвойте `TOPIC_FIELD` или `RELATED_FIELD` значение `None`. Обратная связь `inline_images` должна возвращать объекты с полями `position` и `image`. При их изменении время чтения пересчитывается. Для локализованных сообщений об ошибках используйте `SELF_LINK_ERROR` и `RELATED_LIMIT_ERROR`. В сообщении о лимите можно использовать `%(count)s`.
 
-Run `python manage.py blog_recalculate_reading` to report differences. Add
-`--apply` to write the duration column only, in batches of 100. Back up
-the target database and check the report before applying any changes.
+Запустите `python manage.py blog_recalculate_reading`, чтобы увидеть расхождения. Перед записью сделайте резервную копию базы и проверьте отчёт. Ключ `--apply` обновляет только время чтения порциями по 100 записей.
 
-Process scheduled publications with `python manage.py blog_publish_due` or
-`django_blog.middleware.ScheduledPublishMiddleware`. Both use `TIMER`. A
-legacy `SCHEDULER` callback accepting `request=` overrides the middleware
-only. A saved article invalidates the process-local timer after commit.
-Other workers refresh their local state periodically. Use a periodic
-command if publication must also work during periods without site traffic.
+Для отложенной публикации используйте `python manage.py blog_publish_due` или `django_blog.middleware.ScheduledPublishMiddleware`. Оба способа используют `TIMER`. Если задана прежняя функция `SCHEDULER`, принимающая `request=`, она заменяет обработчик только в middleware.
 
-See [verified imports](import.md) before copying existing data into native
-tables. The integration app never creates those tables.
+После фиксации сохранённой статьи процесс сбрасывает локальный таймер. Остальные процессы периодически обновляют своё состояние. Если статьи должны выходить и при отсутствии посетителей, запускайте команду по расписанию.
+
+Перед копированием данных во встроенные таблицы изучите [руководство по переносу](import.md). Режим интеграции сам эти таблицы не создаёт.

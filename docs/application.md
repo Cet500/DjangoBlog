@@ -1,14 +1,12 @@
-# New Django projects
+# Блог для нового проекта Django
 
-Install a tagged build and commit the resolved dependency lock. For example, with uv and Git installed:
+Установите пакет по тегу и сохраните файл фиксации зависимостей в Git. Если у вас установлены uv и Git, выполните команду ниже.
 
 ```sh
 uv add "django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.2"
 ```
 
-Use a standard Django project with auth, sessions, staticfiles, admin and the
-request and authentication context processors. Keep `USE_TZ = True`. The app uses
-`AUTH_USER_MODEL`. Configure your own database, media storage and static files.
+Подключите в проекте аутентификацию, сессии, staticfiles, админку и контекстные процессоры запроса и авторизации. Оставьте `USE_TZ = True`. Блог использует модель `AUTH_USER_MODEL`. Настройте базу данных, хранилище медиафайлов и раздачу статики.
 
 ```python
 # settings.py
@@ -32,52 +30,29 @@ from django.urls import include, path
 urlpatterns += [path("blog/", include("django_blog.urls"))]
 ```
 
-Run `python manage.py check`, `python manage.py migrate` and your regular static
-collection step. Add an article in admin. The application provides URL names
-`django_blog:list`, `detail`, `category`, `tag` and `feed` under the same namespace.
-Keep the namespace when overriding templates. Put replacements in
-`templates/django_blog/` on the host. See the [example](../example/urls.py).
+Выполните `python manage.py check`, затем `python manage.py migrate` и обычную для проекта сборку статики. Создайте статью в админке.
 
-## Publication
+В пространстве имён `django_blog` доступны маршруты `list`, `detail`, `category`, `tag` и `feed`. Например, список статей открывается через `django_blog:list`. При замене шаблонов сохраните пространство имён и положите свои файлы в `templates/django_blog/`. См. [пример подключения](../example/urls.py).
 
-A public article must be shown, published, non-internal and have a publication
-timestamp at or before the current time. Active staff may see shown internal
-content. Internal categories hide their own labels and listings. Mark the article
-itself internal to restrict access. An inactive category is hidden from all readers.
-The RSS feed, embedded articles, related articles and neighbors use the public set.
+## Публикация
 
-Publishing a new article sets its original date. Setting `publish_at` schedules a
-public release. The scheduler clears the internal flag when the deadline arrives
-and preserves the intended time even when invoked late. A hidden article stays
-hidden. To process schedules, run `python manage.py blog_publish_due` periodically
-or append `django_blog.middleware.ScheduledPublishMiddleware` to `MIDDLEWARE`.
-The middleware needs traffic. Multiple workers can safely attempt the same
-deadline. Connect to `django_blog.scheduler.article_published` for post-commit
-notifications from the scheduler.
+Гости видят статью, если показ включён, статья опубликована, доступ к ней не ограничен персоналом и время публикации уже наступило. Активным сотрудникам доступны также внутренние статьи с включённым показом.
 
-Check stored durations after changing reading speed or image costs with
-`python manage.py blog_recalculate_reading`. The command reports differences.
-Use `--apply` to update the duration column only.
+Внутренняя рубрика скрывает от гостей своё название и страницу подборки. Чтобы закрыть доступ к самой статье, отметьте её как внутреннюю. Неактивную рубрику не видит никто. RSS, карточки статей, рекомендации и переходы между соседними статьями используют только публичные записи.
 
-## Content and customization
+При первой публикации статья получает дату выхода. Для отложенной публикации задайте `publish_at`. **Когда наступит срок, планировщик снимет признак внутренней статьи.** Даже при позднем запуске датой выхода останется назначенное время. Если показ отключён, статья останется скрытой.
 
-- Use `article.set_categories([primary, secondary])` for explicit ordering. The list
-  shows the selected category when filtering, otherwise the first visible one.
-  Detail pages list all visible categories. Tags have a separate relation.
-- Use `article.related.add(other)` for a directed relationship. Ordinary M2M
-  writes and admin validate limits. Bulk writes bypass Django signals and must
-  be validated separately.
-- The admin uses a plain textarea by default. Add `"django_blog.editor"` to
-  `INSTALLED_APPS` to use the [bundled SCEditor assets](editor.md).
-  To provide your own editor build, set `EDITOR_JS` and `EDITOR_CSS` to lists of host static paths.
-  Include the editor and its XHTML, undo and icon extensions in dependency order.
-  Keep the editor assets under `assets/sceditor/`. The host supplies the marker
-  extension, themes and preview stylesheet. The package supplies initialization.
-- See the [registry example](integration.md) for product cards. The demo maps a
-  public collection. The host can register several types with different templates.
-- Set `FETCH_HITS` to a callable or dotted path returning a mapping of local URL
-  paths to counts to enable popularity sorting. The host owns view tracking.
-- Set `COMMENTS` to show approved comments. New comments are hidden by default.
-  Comment submission and abuse prevention belong to the host.
-- Serve user uploads as untrusted content on a separate media origin. Use
-  a stable application secret and your own production settings.
+Запускайте `python manage.py blog_publish_due` по расписанию или добавьте `django_blog.middleware.ScheduledPublishMiddleware` в конец `MIDDLEWARE`. Второй способ требует входящих запросов. Несколько процессов могут одновременно проверить один срок. Для уведомлений после фиксации транзакции подключитесь к сигналу `django_blog.scheduler.article_published`.
+
+Если изменились скорость чтения или время на просмотр изображения, выполните `python manage.py blog_recalculate_reading`. Команда покажет расхождения. Ключ `--apply` обновит только поле времени чтения.
+
+## Настройка содержимого
+
+- Задайте порядок рубрик через `article.set_categories([primary, secondary])`. В списке при фильтрации выводится выбранная рубрика, без фильтра — первая видимая. На странице статьи отображаются все видимые рубрики. Теги хранятся отдельно.
+- Для односторонней рекомендации используйте `article.related.add(other)`. Админка и обычные операции M2M проверяют лимиты. Массовые операции в обход сигналов Django требуют отдельной проверки.
+- По умолчанию в админке используется обычное текстовое поле. Для [встроенной сборки SCEditor](editor.md) добавьте `"django_blog.editor"` в `INSTALLED_APPS`.
+- Для собственной сборки укажите списки путей к статике в `EDITOR_JS` и `EDITOR_CSS`. Сначала подключите редактор, затем расширения XHTML, отмены действий и значков в порядке зависимостей. Храните файлы в `assets/sceditor/`. Проект поставляет расширение маркеров, темы и стили предпросмотра. Пакет выполняет инициализацию.
+- Для карточек товаров настройте [реестр объектов](integration.md). В демопроекте используется открытая подборка. Можно зарегистрировать несколько типов объектов с разными шаблонами.
+- Для сортировки по популярности укажите в `FETCH_HITS` функцию или путь к ней. Она должна вернуть словарь с локальными путями страниц и числом просмотров. Просмотры регистрирует сайт.
+- Включите `COMMENTS`, чтобы показывать одобренные комментарии. Новые комментарии по умолчанию скрыты. Приём комментариев и защиту от спама реализует сайт.
+- Считайте загружаемые файлы недоверенными и раздавайте их с отдельного источника. Для рабочего сайта задайте постоянный секретный ключ и собственные настройки.

@@ -1,22 +1,18 @@
-# Verified copy from an existing application
+# Перенос данных из существующего блога
 
-This tool copies the common article data into empty tables in the same default
-database. Keep an independent backup and rehearse on an isolated database.
-The host retains its own model names, migrations, foreign keys and site-specific
-fields. A copy does not switch URLs, consumers, analytics, permissions or API clients.
+Команда `blog_import` копирует общие данные в пустые таблицы той же базы `default`. Перед началом сделайте независимую резервную копию и проведите пробный перенос в изолированной базе.
 
-1. Add a dedicated migration settings module. Keep the existing blog installed.
-   Replace `django_blog.integration` with `django_blog` for this module only.
-   Configure `DJANGO_BLOG["IMPORT_SOURCE"] = "journal.bridge.source"`.
-2. Run `manage.py migrate --plan`, review the plan, then finish migrations.
-3. Run `manage.py blog_import`. It inserts, reads back every mapped field and
-   rolls back the transaction. Sequences can advance on some databases.
-4. Freeze source writes before the final copy. Run `manage.py blog_import --apply`
-   to commit and `manage.py blog_import --verify` to compare again without writes.
-   Reports contain counts and SHA-256 digests per table. Imports into nonempty
-   tables are refused. No command drops or clears tables.
-5. Compare URLs, access rules, custom fields, references and rendered pages before
-   switching any consumers. Keep the original application available for rollback.
+Исходный проект сохраняет модели, миграции, внешние ключи и собственные поля. После копирования адреса, потребители данных, аналитика, права и клиенты API остаются прежними.
+
+## Порядок переноса
+
+1. Создайте отдельный модуль настроек для переноса. Оставьте существующий блог подключённым. Только в этом модуле замените `django_blog.integration` на `django_blog` и задайте `DJANGO_BLOG["IMPORT_SOURCE"] = "journal.bridge.source"`.
+2. Выполните `python manage.py migrate --plan`. Изучите план и примените миграции.
+3. Запустите `python manage.py blog_import`. Команда вставит записи, перечитает каждое сопоставленное поле и откатит транзакцию. В некоторых СУБД счётчики идентификаторов могут продвинуться даже после отката.
+4. Перед окончательным копированием остановите запись в исходные таблицы. Выполните `python manage.py blog_import --apply`, затем `python manage.py blog_import --verify`. Вторая команда повторно сверит данные без записи. В отчёте указаны число строк и SHA-256 по каждой таблице. Команда откажется импортировать данные в непустые таблицы. Она не удаляет и не очищает таблицы.
+5. Перед переключением потребителей сравните URL, права, специальные поля, связи и итоговые страницы. Сохраните исходное приложение для отката.
+
+## Описание источника
 
 ```python
 # journal/bridge.py
@@ -36,20 +32,16 @@ def source():
     )
 ```
 
-Keys in field maps are target field names. Values are source attribute names or
-read-only callables receiving a source instance. See [the field list](../src/django_blog/importing.py).
-Source articles use integer primary keys and share the user table with the
-target. Author IDs, publication state, timestamps, stored text, reading time,
-table of contents, SEO fields, media names and inline image positions are copied.
-No image files are moved or re-encoded. The destination must use compatible storage.
-The default inline relation is `inline_images`. Categories are copied including
-empty sections. Only tags attached to imported articles are copied. Links to
-missing targets, missing authors, duplicate links and over-limit groups stop the
-copy. Supply `primary_field` with a category ID attribute for legacy primary
-categories. Set `comments` to a queryset and `comment_field` to the article
-ID attribute to include moderated comments.
+В словарях сопоставления ключ обозначает поле назначения, значение — имя атрибута источника либо функцию, которая получает исходный объект и только читает его. См. [список полей](../src/django_blog/importing.py).
 
-The tool materializes the blog in memory. Use it for modest editorial datasets
-and run it against transactional tables. It does not import arbitrary custom
-fields, rewrite third-party foreign keys or replace a data migration for a large
-live system. Raw stored HTML is preserved for comparison and sanitized on display.
+Исходные статьи должны иметь целочисленные первичные ключи. Оба приложения используют общую таблицу пользователей. Переносятся идентификаторы авторов, состояние публикации, даты, исходный текст, время чтения, оглавление, SEO-поля, имена медиафайлов и позиции иллюстраций.
+
+Файлы изображений остаются на месте без перекодирования. Подключите совместимое хранилище. По умолчанию связь с иллюстрациями называется `inline_images`.
+
+Копируются все рубрики, включая пустые, и только теги, привязанные к переносимым статьям. Если отсутствуют авторы или цели ссылок, повторяются связи либо превышены лимиты, копирование прерывается.
+
+Если основная рубрика хранится отдельно, передайте в `primary_field` имя атрибута с её ID. Для переноса прошедших модерацию комментариев передайте queryset в `comments`, а имя атрибута с ID статьи — в `comment_field`.
+
+## Ограничения
+
+Инструмент загружает блог целиком в память. Используйте его для небольших редакционных баз с транзакционными таблицами. Произвольные поля и внешние ключи сторонних приложений потребуют отдельного переноса. Для крупной действующей системы спланируйте самостоятельную миграцию данных. Исходный HTML сохраняется для сверки и очищается при отображении.
