@@ -1,5 +1,12 @@
 # Changes
 
+## 0.9.0
+
+- Bind host models, relationship checks, reading-time updates and publication timers through settings.
+- Fix command discovery for existing applications and add a dry-run reading-time backfill.
+- Avoid duplicate heading anchors and report generated slug collisions in admin.
+- Keep staff views private, validate card URLs and check adapter configuration at startup.
+
 ## 0.8.0
 
 - Bundle the unchanged SCEditor 3.2.3-fork.5 distribution as an optional staticfiles app with its original licence.

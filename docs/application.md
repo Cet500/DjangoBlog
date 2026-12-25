@@ -3,7 +3,7 @@
 Install a tagged build and commit the resolved dependency lock. For example, with uv and Git installed:
 
 ```sh
-uv add "django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.8.0"
+uv add "django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.0"
 ```
 
 Use a standard Django project with auth, sessions, staticfiles, admin and the
@@ -54,6 +54,10 @@ or append `django_blog.middleware.ScheduledPublishMiddleware` to `MIDDLEWARE`.
 The middleware needs traffic. Multiple workers can safely attempt the same
 deadline. Connect to `django_blog.scheduler.article_published` for post-commit
 notifications from the scheduler.
+
+Check stored durations after changing reading speed or image costs with
+`python manage.py blog_recalculate_reading`. The command reports differences.
+Use `--apply` to update the duration column only.
 
 ## Content and customization
 

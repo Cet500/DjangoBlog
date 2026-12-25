@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from html import unescape
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
@@ -39,6 +40,12 @@ def card_data(obj, config):
         except ObjectDoesNotExist:
             card[key] = None
     if not card.get("title") or not card.get("url"):
+        return None
+    try:
+        url = urlsplit(str(card["url"]).strip())
+    except ValueError:
+        return None
+    if url.scheme and (url.scheme not in {"http", "https"} or not url.netloc):
         return None
     if card.get("description"):
         text = " ".join(unescape(strip_tags(str(card["description"]))).split())

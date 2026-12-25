@@ -15,6 +15,11 @@ permissions for integrations, media storage and the product catalogue.
 | Optional staff API | `[django]` | [Publishing and scheduling](docs/api.md) |
 | Existing database | `[django]` | [Rehearsing a verified copy](docs/import.md) |
 
+Install a pinned version from GitHub with `uv add` or `pip install` using
+`"django-blog[django] @ git+https://github.com/Cet500/DjangoBlog.git@v0.9.0"`.
+The native and integration apps are alternative installation modes. Start with
+the integration app for an existing site to preserve its migration history.
+
 ## Try a local journal
 
 Use Python 3.12 or later. Run these commands from a checkout.

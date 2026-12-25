@@ -19,6 +19,7 @@ from .chronology import (
 )
 from .conf import configured, option, related_limit
 from .models import Article, ArticleCategory, Category, Tag
+from .visibility import can_view_internal
 
 
 def journal():
@@ -68,7 +69,7 @@ def index(request, slug=None, *, filter_by=None):
         post.card_category = selected or (
             post.available_links[0].category if post.available_links else None
         )
-    return render(
+    response = render(
         request,
         "django_blog/list.html",
         {
@@ -83,6 +84,9 @@ def index(request, slug=None, *, filter_by=None):
             "show_popular": bool(counts),
         },
     )
+    if can_view_internal(request.user):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @require_safe
@@ -118,8 +122,9 @@ def detail(request, slug):
             "canonical": request.build_absolute_uri(article.get_absolute_url()),
         },
     )
-    if article.is_internal:
+    if can_view_internal(request.user):
         response.headers["Cache-Control"] = "private, no-store"
+    if article.is_internal:
         response.headers["X-Robots-Tag"] = "noindex"
     return response
 

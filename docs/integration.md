@@ -107,8 +107,55 @@ renderer = HostRenderer(
 Set `DJANGO_BLOG["RENDERER"] = "journal.presentation.renderer"` and render
 `{{ entry.rich_content_html }}`. Each slide supplies `picture_html` and `caption`.
 The gallery receives `slides` and `gallery_index`. Use `prefix` and `slide_key`
-to match existing CSS and template variable names. Register
-`watch_inline_images`, `watch_topics` and `watch_related` in the host app's
-`ready()` if the host uses those features. Set `DJANGO_BLOG["SCHEDULER"]` to
-the dotted path of a host callback accepting `request=` before enabling
-the shared middleware in integration mode.
+to match existing CSS and template variable names.
+
+## Publication and maintenance commands
+
+Use one app mode per settings file. Install `django_blog.integration` with
+the existing host app. Install `django_blog` when you want the native models
+and migrations. The optional `django_blog.editor` works with either mode.
+
+For an existing article model with an inline image relation, bind the signals
+once in settings. Remove equivalent manual signal connections from the host.
+Omit `ARTICLE_MODEL` if you only use the assets and standalone functions.
+
+```python
+DJANGO_BLOG.update({
+    "ARTICLE_MODEL": "journal.Entry",
+    "TOPIC_FIELD": "categories",
+    "RELATED_FIELD": "related",
+    "TIMER": "journal.scheduled.timer",
+})
+
+# journal/scheduled.py
+from django_blog.publish_timer import PublishTimer
+from .models import Entry
+
+
+def after_publish(pk, deadline, *, request):
+    # Invalidate host caches or update a search index here.
+    pass
+
+
+timer = PublishTimer(Entry, after_publish)
+```
+
+Set `TOPIC_FIELD` or `RELATED_FIELD` to `None` to skip that relation. The
+`inline_images` reverse foreign key supplies images with `position` and
+`image` fields. Changes to these images refresh the stored reading time.
+`SELF_LINK_ERROR` and `RELATED_LIMIT_ERROR` accept localized messages.
+The limit message may contain `%(count)s`.
+
+Run `python manage.py blog_recalculate_reading` to report differences. Add
+`--apply` to write the duration column only, in batches of 100. Back up
+the target database and check the report before applying any changes.
+
+Process scheduled publications with `python manage.py blog_publish_due` or
+`django_blog.middleware.ScheduledPublishMiddleware`. Both use `TIMER`. A
+legacy `SCHEDULER` callback accepting `request=` overrides the middleware
+only. A saved article invalidates the process-local timer after commit.
+Other workers refresh their local state periodically. Use a periodic
+command if publication must also work during periods without site traffic.
+
+See [verified imports](import.md) before copying existing data into native
+tables. The integration app never creates those tables.

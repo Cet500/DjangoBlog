@@ -144,6 +144,25 @@ class Readers(TestCase):
         self.assertIn("<b>First</b>", html)
         self.assertNotIn("<em>Image</em>", html)
 
+    def test_staff_categories_are_never_cached_as_public_content(self):
+        self.client.force_login(self.user)
+        for url in (reverse("django_blog:list"), self.last.get_absolute_url()):
+            response = self.client.get(url)
+            self.assertContains(response, self.staff.title)
+            self.assertIn("private", response.headers.get("Cache-Control", ""))
+            self.assertIn("no-store", response.headers.get("Cache-Control", ""))
+
+    def test_card_links_accept_only_web_urls(self):
+        from django_blog.product_embed import card_data
+
+        config = {"fields": {"title": "title", "url": "slug"}}
+        for url in ("/book/2/", "https://book.example.org/2", "book-2"):
+            self.city.slug = url
+            self.assertEqual(card_data(self.city, config)["url"], url)
+        for url in ("javascript:void(0)", " DATA:text/html,Hello", "https://[bad", "file:///test"):
+            self.city.slug = url
+            self.assertIsNone(card_data(self.city, config))
+
     def test_product_card_only_uses_public_mapping(self):
         self.last.rich_content = (
             f"[product django_blog.category {self.city.pk}][product django_blog.category {self.staff.pk}]"

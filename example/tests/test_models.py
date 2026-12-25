@@ -44,6 +44,14 @@ class ModelsTest(TestCase):
         self.assertEqual(a.reading_time, 2)
         self.assertEqual(a.toc_json[0]["text"], "New")
 
+    def test_admin_checks_generated_slug_before_insert(self):
+        from django_blog.admin import ArticleForm
+
+        self.new("Same title")
+        for title in ("Same title!", "!!!"):
+            form = ArticleForm({"title": title, "author": self.author.pk, "slug": ""})
+            self.assertIn("slug", form.errors, title)
+
     def test_visibility(self):
         now = timezone.now()
         a = self.new("Public", is_published=True)

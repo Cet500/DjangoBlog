@@ -14,7 +14,3 @@ def notify(pk, deadline, *, request):
 
 
 timer = PublishTimer(Article, notify)
-
-
-def reset_after_change(sender, using, **kwargs):
-    transaction.on_commit(timer.reset, using=using)

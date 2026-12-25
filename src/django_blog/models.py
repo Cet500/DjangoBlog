@@ -96,11 +96,19 @@ class Article(ArticleLifecycle):
     def __str__(self):
         return self.title
 
-    def save(self, *args, **kwargs):
+    def _ensure_slug(self):
         if not self.slug:
             self.slug = slugify(self.title, allow_unicode=True)[:255]
             if not self.slug:
                 raise ValidationError({"slug": "Provide a slug for this title."})
+
+    def clean(self):
+        super().clean()
+        # Model forms check uniqueness after clean(), before the database write.
+        self._ensure_slug()
+
+    def save(self, *args, **kwargs):
+        self._ensure_slug()
         return super().save(*args, **kwargs)
 
     def get_absolute_url(self):

@@ -13,6 +13,14 @@ from django_blog.content.toc import (
 
 
 class TocTests(unittest.TestCase):
+    def test_generated_suffix_cannot_reuse_a_real_heading(self):
+        for headings in (("Name", "Name 2", "Name"), ("Name", "Name", "Name 2")):
+            with self.subTest(headings=headings):
+                html = "".join(f"<h2>{item}</h2>" for item in headings)
+                saved, toc = build_toc_and_anchors(html)
+                self.assertEqual(len({entry["anchor"] for entry in toc}), 3)
+                self.assertEqual(build_toc_and_anchors(saved), (saved, toc))
+
     def test_empty(self):
         self.assertEqual(build_toc_and_anchors(""), ("", []))
         self.assertEqual(build_toc_and_anchors(None), ("", []))

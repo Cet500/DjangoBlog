@@ -164,6 +164,7 @@ def build_toc_and_anchors(
         return "", []
 
     seen: dict[str, int] = {}
+    assigned: set[str] = set()
     toc: list[dict[str, str | int]] = []
     faq_ranges = _faq_ranges(html) + _stats_ranges(html)
     pieces: list[str] = []
@@ -187,8 +188,12 @@ def build_toc_and_anchors(
 
         base = slugify_heading(slug_text) or f"section-{len(toc) + 1}"
         count = seen.get(base, 0) + 1
-        seen[base] = count
         anchor = base if count == 1 else f"{base}-{count}"
+        while anchor in assigned:
+            count += 1
+            anchor = f"{base}-{count}"
+        seen[base] = count
+        assigned.add(anchor)
 
         toc.append({"level": level, "text": text, "anchor": anchor})
         cleaned_attrs = _ID_ATTR_RE.sub("", attrs)
